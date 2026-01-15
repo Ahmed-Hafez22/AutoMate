@@ -6,9 +6,8 @@ import android.view.View;
 
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.core.graphics.Insets;
-import androidx.core.view.ViewCompat;
-import androidx.core.view.WindowInsetsCompat;
+import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.auth.FirebaseUser;
 
 public class welcome extends AppCompatActivity {
 
@@ -21,8 +20,18 @@ public class welcome extends AppCompatActivity {
         findViewById(R.id.getStartedBtn).setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                Intent getStarted = new Intent(welcome.this, welcome2.class);
-                startActivity(getStarted);
+                FirebaseUser currentUser = FirebaseAuth.getInstance().getCurrentUser();
+                if (currentUser != null)
+                {
+                    Intent goToMainPage = new Intent(welcome.this, user.class);
+                    startActivity(goToMainPage);
+                    finish();
+                }
+                else
+                {
+                    Intent goToSignUpPage = new Intent(welcome.this, welcome2.class);
+                    startActivity(goToSignUpPage);
+                }
             }
         });
     }
