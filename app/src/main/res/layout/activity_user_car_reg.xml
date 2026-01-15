@@ -1,0 +1,247 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/main"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#0A0F1F"
+    tools:context=".user_car_reg">
+
+  <ImageButton
+      android:id="@+id/backBtn"
+      android:layout_width="48dp"
+      android:layout_height="48dp"
+
+      android:layout_margin="16dp"
+
+      android:background="?attr/selectableItemBackgroundBorderless"
+      android:contentDescription="Back"
+      android:src="@drawable/baseline_arrow_back_ios_new_24"
+
+      app:layout_constraintBottom_toBottomOf="parent"
+      app:layout_constraintEnd_toEndOf="parent"
+      app:layout_constraintHorizontal_bias="0.0"
+      app:layout_constraintStart_toStartOf="parent"
+      app:layout_constraintTop_toTopOf="parent"
+      app:layout_constraintVertical_bias="0.018"
+      app:tint="#FFFFFF" />
+
+  <TextView
+      android:id="@+id/textView18"
+      android:layout_width="wrap_content"
+      android:layout_height="wrap_content"
+      android:text="Car Information"
+      android:textColor="@color/white"
+      android:textSize="25sp"
+      app:layout_constraintBottom_toBottomOf="parent"
+      app:layout_constraintEnd_toEndOf="parent"
+      app:layout_constraintHorizontal_bias="0.067"
+      app:layout_constraintStart_toStartOf="parent"
+      app:layout_constraintTop_toTopOf="parent"
+      app:layout_constraintVertical_bias="0.109" />
+
+  <EditText
+      android:id="@+id/carModel"
+      android:layout_width="361dp"
+      android:layout_height="41dp"
+      android:background="@drawable/bg_rounded_input"
+      android:ems="10"
+      android:hint="Enter your car model"
+      android:inputType="text"
+      android:paddingStart="24dp"
+      android:textColorHint="#A0A0A0"
+      android:textColor="@color/white"
+      app:layout_constraintBottom_toBottomOf="parent"
+      app:layout_constraintEnd_toEndOf="parent"
+      app:layout_constraintHorizontal_bias="0.32"
+      app:layout_constraintStart_toStartOf="parent"
+      app:layout_constraintTop_toTopOf="parent"
+      app:layout_constraintVertical_bias="0.335" />
+
+  <EditText
+      android:id="@+id/carField"
+      android:layout_width="361dp"
+      android:textColor="@color/white"
+      android:layout_height="45dp"
+      android:background="@drawable/bg_rounded_input"
+      android:ems="10"
+      android:hint="Enter your car brand"
+      android:inputType="text"
+      android:paddingStart="24dp"
+      android:textColorHint="#A0A0A0"
+      app:layout_constraintBottom_toBottomOf="parent"
+      app:layout_constraintEnd_toEndOf="parent"
+      app:layout_constraintHorizontal_bias="0.32"
+      app:layout_constraintStart_toStartOf="parent"
+      app:layout_constraintTop_toTopOf="parent"
+      app:layout_constraintVertical_bias="0.212" />
+
+  <EditText
+      android:id="@+id/passwordField"
+      android:layout_width="361dp"
+      android:textColor="@color/white"
+      android:layout_height="41dp"
+      android:background="@drawable/bg_rounded_input"
+      android:ems="10"
+      android:hint="********"
+      android:inputType="textPassword"
+      android:paddingStart="24dp"
+      android:textColorHint="#A0A0A0"
+      app:layout_constraintBottom_toBottomOf="parent"
+      app:layout_constraintEnd_toEndOf="parent"
+      app:layout_constraintHorizontal_bias="0.32"
+      app:layout_constraintStart_toStartOf="parent"
+      app:layout_constraintTop_toTopOf="parent"
+      app:layout_constraintVertical_bias="0.591" />
+
+  <EditText
+      android:id="@+id/manuYearField"
+      android:layout_width="361dp"
+      android:textColor="@color/white"
+      android:layout_height="41dp"
+      android:background="@drawable/bg_rounded_input"
+      android:ems="10"
+      android:hint="Enter your car manufacturing year"
+      android:inputType="text"
+      android:paddingStart="24dp"
+      android:textColorHint="#A0A0A0"
+      app:layout_constraintBottom_toBottomOf="parent"
+      app:layout_constraintEnd_toEndOf="parent"
+      app:layout_constraintHorizontal_bias="0.32"
+      app:layout_constraintStart_toStartOf="parent"
+      app:layout_constraintTop_toTopOf="parent"
+      app:layout_constraintVertical_bias="0.466" />
+
+  <EditText
+      android:id="@+id/addressField"
+      android:textColor="@color/white"
+      android:layout_width="361dp"
+      android:layout_height="41dp"
+      android:background="@drawable/bg_rounded_input"
+      android:ems="10"
+      android:hint="Enter your address"
+      android:inputType="text"
+      android:paddingStart="24dp"
+      android:textColorHint="#A0A0A0"
+      app:layout_constraintBottom_toBottomOf="parent"
+      app:layout_constraintEnd_toEndOf="parent"
+      app:layout_constraintHorizontal_bias="0.34"
+      app:layout_constraintStart_toStartOf="parent"
+      app:layout_constraintTop_toTopOf="parent"
+      app:layout_constraintVertical_bias="0.712" />
+
+  <TextView
+      android:id="@+id/textView21"
+      android:layout_width="wrap_content"
+      android:layout_height="wrap_content"
+      android:text="Manufacturing Year"
+      android:textColor="@color/white"
+      android:textSize="20sp"
+      app:layout_constraintBottom_toBottomOf="parent"
+      app:layout_constraintEnd_toEndOf="parent"
+      app:layout_constraintHorizontal_bias="0.068"
+      app:layout_constraintStart_toStartOf="parent"
+      app:layout_constraintTop_toTopOf="parent"
+      app:layout_constraintVertical_bias="0.412" />
+
+  <TextView
+      android:id="@+id/textView22"
+      android:layout_width="wrap_content"
+      android:layout_height="wrap_content"
+      android:text="Confirm Password"
+      android:textColor="@color/white"
+      android:textSize="20sp"
+      app:layout_constraintBottom_toBottomOf="parent"
+      app:layout_constraintEnd_toEndOf="parent"
+      app:layout_constraintHorizontal_bias="0.069"
+      app:layout_constraintStart_toStartOf="parent"
+      app:layout_constraintTop_toTopOf="parent"
+      app:layout_constraintVertical_bias="0.535" />
+
+  <TextView
+      android:id="@+id/textView23"
+      android:layout_width="wrap_content"
+      android:layout_height="wrap_content"
+      android:text="Address"
+      android:textColor="@color/white"
+      android:textSize="20sp"
+      app:layout_constraintBottom_toBottomOf="parent"
+      app:layout_constraintEnd_toEndOf="parent"
+      app:layout_constraintHorizontal_bias="0.069"
+      app:layout_constraintStart_toStartOf="parent"
+      app:layout_constraintTop_toTopOf="parent"
+      app:layout_constraintVertical_bias="0.656" />
+
+  <TextView
+      android:id="@+id/textView19"
+      android:layout_width="wrap_content"
+      android:layout_height="wrap_content"
+      android:text="Car Brand"
+      android:textColor="@color/white"
+      android:textSize="20sp"
+      app:layout_constraintBottom_toBottomOf="parent"
+      app:layout_constraintEnd_toEndOf="parent"
+      app:layout_constraintHorizontal_bias="0.049"
+      app:layout_constraintStart_toStartOf="parent"
+      app:layout_constraintTop_toTopOf="parent"
+      app:layout_constraintVertical_bias="0.167" />
+
+  <TextView
+      android:id="@+id/textView20"
+      android:layout_width="wrap_content"
+      android:layout_height="wrap_content"
+      android:text="Car Model"
+      android:textColor="@color/white"
+      android:textSize="20sp"
+      app:layout_constraintBottom_toBottomOf="parent"
+      app:layout_constraintEnd_toEndOf="parent"
+      app:layout_constraintHorizontal_bias="0.049"
+      app:layout_constraintStart_toStartOf="parent"
+      app:layout_constraintTop_toTopOf="parent"
+      app:layout_constraintVertical_bias="0.286" />
+
+  <ImageButton
+      android:id="@+id/passwordToggle"
+      android:layout_width="48dp"
+      android:layout_height="48dp"
+      android:src="@drawable/baseline_visibility_off_24"
+
+      android:background="?attr/selectableItemBackgroundBorderless"
+      app:tint="#757575"
+
+      app:layout_constraintEnd_toEndOf="@id/passwordField"
+      app:layout_constraintTop_toTopOf="@id/passwordField"
+      app:layout_constraintBottom_toBottomOf="@id/passwordField"
+      android:layout_marginEnd="8dp" />
+
+
+  <CheckBox
+      android:id="@+id/termsBox"
+      android:layout_width="wrap_content"
+      android:layout_height="wrap_content"
+      android:text="@string/privacy_policy"
+      android:textColor="@color/white"
+      app:layout_constraintBottom_toBottomOf="parent"
+      app:layout_constraintEnd_toEndOf="parent"
+      app:layout_constraintHorizontal_bias="0.127"
+      app:layout_constraintStart_toStartOf="parent"
+      app:layout_constraintTop_toTopOf="parent"
+      app:layout_constraintVertical_bias="0.781" />
+
+  <Button
+      android:id="@+id/nextBtn"
+      android:layout_width="328dp"
+      android:layout_height="48dp"
+      android:backgroundTint="#018EDE"
+      android:text="Next"
+      android:textColor="@color/white"
+      app:layout_constraintBottom_toBottomOf="parent"
+      app:layout_constraintEnd_toEndOf="parent"
+      app:layout_constraintHorizontal_bias="0.493"
+      app:layout_constraintStart_toStartOf="parent"
+      app:layout_constraintTop_toTopOf="parent"
+      app:layout_constraintVertical_bias="0.908" />
+
+</androidx.constraintlayout.widget.ConstraintLayout>

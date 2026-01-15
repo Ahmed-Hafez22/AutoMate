@@ -1,0 +1,11 @@
+<resources>
+    <string name="app_name">AutoMate</string>
+    <string name="title_activity_welcome">welcome_activity</string>
+    <string name="logo_description">logo</string>
+    <string name="welcome_bg_description">background</string>
+    <string name="welcome_text1"><b>AutoMate</b> — <small>your smart companion for seamless car  care and trusted support anytime, anywhere.</small></string>
+    <string name="privacy_policy">I Agree with Privacy and Policy</string>
+    <string name="already">Already Have an account? Sign in</string>
+    <string name="Forget"><u>Forget Password?</u></string>
+    <string name="Do_not_have_an_account">Don\'t have an account? Sign Up</string>
+</resources>

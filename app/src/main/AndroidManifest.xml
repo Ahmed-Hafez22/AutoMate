@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <application
+        android:allowBackup="true"
+        android:dataExtractionRules="@xml/data_extraction_rules"
+        android:fullBackupContent="@xml/backup_rules"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.AutoMate">
+        <activity
+            android:name=".Engineer"
+            android:exported="false" />
+        <activity
+            android:name=".user"
+            android:exported="false" />
+        <activity
+            android:name=".user_car_reg"
+            android:exported="false" />
+        <activity
+            android:name=".user_type"
+            android:exported="false" />
+        <activity
+            android:name=".Sign_in"
+            android:exported="false" />
+        <activity
+            android:name=".Sign_Up"
+            android:exported="false" />
+        <activity
+            android:name=".welcome2"
+            android:exported="false" />
+        <activity
+            android:name=".welcome"
+            android:exported="false" />
+        <activity
+            android:name=".shopping"
+            android:exported="false" />
+        <activity android:name=".search"
+            android:exported="false" />
+        <activity android:name=".fix"
+            android:exported="false" />
+        <activity
+            android:name=".Setting"
+            android:exported="false" />
+        <activity android:name=".paymentMethod"
+            android:exported="false" />
+        <activity android:name=".frontGrille"
+            android:exported="false" />
+        <activity android:name=".powerWindow"
+            android:exported="false" />
+        <activity android:name=".tailLight"
+            android:exported="false" />
+        <activity android:name=".headLight"
+            android:exported="false" />
+        <activity android:name=".overheadConsoleMirror"
+            android:exported="false" />
+        <activity android:name=".sideMirror"
+            android:exported="false" />
+        <activity android:name=".windshieldWiper"
+            android:exported="false" />
+        <activity android:name=".shoppingCart"
+            android:exported="false" />
+        <activity
+            android:name=".ChatBotActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize"/>
+        <activity
+            android:name=".MainActivity"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+    </application>
+
+</manifest>
