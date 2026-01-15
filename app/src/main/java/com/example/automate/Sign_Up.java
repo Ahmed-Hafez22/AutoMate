@@ -35,7 +35,7 @@ public class Sign_Up extends AppCompatActivity {
     private FirebaseAuth mAuth;
     private FirebaseFirestore db;
 
-    EditText emailField, passwordField, confirmPasswordField, addressField, nameField;
+    EditText emailField, passwordField, confirmPasswordField, addressField, nameField, phoneField;
     CheckBox termsBox;
 
     TextView signIn;
@@ -50,10 +50,30 @@ public class Sign_Up extends AppCompatActivity {
         // 2. Set the layout to your new white form
         setContentView(R.layout.activity_sign_up);
 
+
+        View ContentLayout = findViewById(R.id.scrollContent);
+
         // 3. Fix the status bar padding (keeps your title visible)
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
             Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
+
+            boolean isKeyboardVisible = insets.isVisible(WindowInsetsCompat.Type.ime());
+
+            int paddingInDp = 270;
+            float scale = getResources().getDisplayMetrics().density;
+            int paddingInPx = (int) (paddingInDp * scale + 0.5f);
+            int defaultPadding = (int) (50 * scale + 0.5f);
+
+            if (isKeyboardVisible)
+            {
+                ContentLayout.setPadding(0,0,0,paddingInPx);
+            }
+            else
+            {
+                ContentLayout.setPadding(0,0,0,defaultPadding);
+            }
+
             return insets;
         });
 
@@ -71,6 +91,7 @@ public class Sign_Up extends AppCompatActivity {
         nameField = findViewById(R.id.nameField);
         termsBox = findViewById(R.id.termsBox);
         signIn = findViewById(R.id.SignInOption);
+        phoneField = findViewById(R.id.phoneNumberField);
 
         //Setup Eye Icon
 
@@ -124,6 +145,7 @@ public class Sign_Up extends AppCompatActivity {
         String password = passwordField.getText().toString().trim();
         String confirmPassword = confirmPasswordField.getText().toString().trim();
         String address = addressField.getText().toString().trim();
+        String number = phoneField.getText().toString().trim();
 
         //Split name
         String[] nameParts = name.split("\\s+");
@@ -177,19 +199,25 @@ public class Sign_Up extends AppCompatActivity {
         {
             Toast.makeText(this, "Please accept the terms", Toast.LENGTH_SHORT).show();
         }
+        if (TextUtils.isEmpty(number))
+        {
+            phoneField.setError("Phone Number is required");
+            return;
+        }
+
 
         //If all are correct create account
-        createFirebaseAccount (email, password, name, address);
+        createFirebaseAccount (email, password, name, address, number);
 
     }
 
-    private void createFirebaseAccount(String email, String password, String name, String address) {
+    private void createFirebaseAccount(String email, String password, String name, String address, String number) {
         mAuth.createUserWithEmailAndPassword(email, password)
                 .addOnCompleteListener(this, task -> {
                     if (task.isSuccessful())
                     {
                         String userId = mAuth.getCurrentUser().getUid();
-                        saveUsertoFirebase(userId, name, email, password, address);
+                        saveUsertoFirebase(userId, name, email, password, address, number);
                     }
                     else {
                         Toast.makeText(Sign_Up.this, "Error " + task.getException().getMessage(), Toast.LENGTH_LONG).show();
@@ -197,13 +225,14 @@ public class Sign_Up extends AppCompatActivity {
                 });
     }
 
-    private void saveUsertoFirebase(String userId, String name, String email, String password, String address) {
+    private void saveUsertoFirebase(String userId, String name, String email, String password, String address, String number) {
         Map<String, Object> user = new HashMap<>();
         user.put("name", name);
         user.put("userId", userId);
         user.put("email", email);
         user.put("password", password);
         user.put("address", address);
+        user.put("phoneNumber", number);
 
         db.collection("users").document(userId).set(user)
                 .addOnSuccessListener(aVoid -> {
