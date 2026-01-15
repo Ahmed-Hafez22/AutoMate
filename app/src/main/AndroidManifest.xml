@@ -19,6 +19,7 @@
             android:exported="false" />
         <activity
             android:name=".user_car_reg"
+            android:windowSoftInputMode="adjustResize"
             android:exported="false" />
         <activity
             android:name=".user_type"

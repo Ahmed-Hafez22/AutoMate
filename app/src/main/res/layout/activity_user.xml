@@ -41,7 +41,7 @@
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent"
-        app:srcCompat="@drawable/car_nissan_sunny"
+        app:srcCompat="@drawable/car_nissan_sunny_white"
         android:contentDescription="@null" />
 
     <ImageButton
