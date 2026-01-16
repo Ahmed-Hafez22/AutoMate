@@ -95,6 +95,12 @@ public class Setting extends AppCompatActivity{
 
         TextView userNameField = findViewById(R.id.userName);
         TextView phoneNumberField = findViewById(R.id.userPhoneNum);
+        TextView myCars = findViewById(R.id.myCarsRow);
+        ImageView myCarsBtn = findViewById(R.id.myCarsIcon);
+        TextView notification = findViewById(R.id.notificationRow);
+        ImageView bellBtn = findViewById(R.id.bellBtn);
+        ImageView logoutBtn = findViewById(R.id.logoutBtn);
+        TextView logout = findViewById(R.id.logOutRow);
         profilePicture = findViewById(R.id.profilePicture);
 
         String currentUserID = FirebaseAuth.getInstance().getCurrentUser().getUid();
@@ -130,6 +136,49 @@ public class Setting extends AppCompatActivity{
             showImagePictureOptions();
         });
 
+        myCars.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                Intent goToMyCars = new Intent(Setting.this, userCars.class);
+                startActivity(goToMyCars);
+            }
+        });
+
+        myCarsBtn.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                Intent goToMyCars = new Intent(Setting.this, userCars.class);
+                startActivity(goToMyCars);
+            }
+        });
+
+        notification.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                Intent goToNotification = new Intent(Setting.this, Notification.class);
+                startActivity(goToNotification);
+            }
+        });
+
+        bellBtn.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                Intent goToNotification = new Intent(Setting.this, Notification.class);
+                startActivity(goToNotification);
+            }
+        });
+
+        logout.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                FirebaseAuth.getInstance().signOut();
+
+                Intent goToLogIn = new Intent(Setting.this, welcome2.class);
+                goToLogIn.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+                startActivity(goToLogIn);
+                finish();
+            }
+        });
     }
 
     private void showImagePictureOptions() {

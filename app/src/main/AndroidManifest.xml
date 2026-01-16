@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
+
     <application
         android:allowBackup="true"
         android:dataExtractionRules="@xml/data_extraction_rules"
@@ -11,6 +12,12 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.AutoMate">
         <activity
+            android:name=".Notification"
+            android:exported="false" />
+        <activity
+            android:name=".userCars"
+            android:exported="false" />
+        <activity
             android:name=".Engineer"
             android:exported="false" />
         <activity
@@ -18,8 +25,8 @@
             android:exported="false" />
         <activity
             android:name=".user_car_reg"
-            android:windowSoftInputMode="adjustResize"
-            android:exported="false" />
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
         <activity
             android:name=".user_type"
             android:exported="false" />
@@ -29,7 +36,7 @@
         <activity
             android:name=".Sign_Up"
             android:exported="false"
-            android:windowSoftInputMode="adjustResize"/>
+            android:windowSoftInputMode="adjustResize" />
         <activity
             android:name=".welcome2"
             android:exported="false" />
@@ -39,35 +46,46 @@
         <activity
             android:name=".shopping"
             android:exported="false" />
-        <activity android:name=".search"
+        <activity
+            android:name=".search"
             android:exported="false" />
-        <activity android:name=".fix"
+        <activity
+            android:name=".fix"
             android:exported="false" />
         <activity
             android:name=".Setting"
             android:exported="false" />
-        <activity android:name=".paymentMethod"
+        <activity
+            android:name=".paymentMethod"
             android:exported="false" />
-        <activity android:name=".frontGrille"
+        <activity
+            android:name=".frontGrille"
             android:exported="false" />
-        <activity android:name=".powerWindow"
+        <activity
+            android:name=".powerWindow"
             android:exported="false" />
-        <activity android:name=".tailLight"
+        <activity
+            android:name=".tailLight"
             android:exported="false" />
-        <activity android:name=".headLight"
+        <activity
+            android:name=".headLight"
             android:exported="false" />
-        <activity android:name=".overheadConsoleMirror"
+        <activity
+            android:name=".overheadConsoleMirror"
             android:exported="false" />
-        <activity android:name=".sideMirror"
+        <activity
+            android:name=".sideMirror"
             android:exported="false" />
-        <activity android:name=".windshieldWiper"
+        <activity
+            android:name=".windshieldWiper"
             android:exported="false" />
-        <activity android:name=".shoppingCart"
+        <activity
+            android:name=".shoppingCart"
             android:exported="false" />
         <activity
             android:name=".ChatBotActivity"
             android:exported="false"
-            android:windowSoftInputMode="adjustResize"/>
+            android:windowSoftInputMode="adjustResize" />
         <activity
             android:name=".MainActivity"
             android:exported="true">

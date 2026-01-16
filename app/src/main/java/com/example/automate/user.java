@@ -55,7 +55,6 @@ public class user extends AppCompatActivity {
         findViewById(R.id.btn_ChatAi).setOnClickListener(v -> {
             Intent goToChatAi = new Intent(user.this, ChatBotActivity.class);
             startActivity(goToChatAi);
-            finish();
         });
 
         findViewById(R.id.btn_Shopping).setOnClickListener(v ->  {
@@ -78,7 +77,6 @@ public class user extends AppCompatActivity {
             public void onClick(View v) {
                 Intent goToSetting = new Intent(user.this, Setting.class);
                 startActivity(goToSetting);
-                finish();
             }
         });
 
