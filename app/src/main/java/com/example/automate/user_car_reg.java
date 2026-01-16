@@ -73,7 +73,7 @@ public class user_car_reg extends AppCompatActivity {
         nextBtn = findViewById(R.id.nextBtn);
         termsBox = findViewById(R.id.termsBox);
 
-        // Preview Views - NO boxBlue
+        // Preview Views
         carDisplayImage = findViewById(R.id.carDisplayImage);
         boxRed = findViewById(R.id.boxRed);
         boxBlack = findViewById(R.id.boxBlack);

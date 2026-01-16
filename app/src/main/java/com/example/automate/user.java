@@ -105,9 +105,10 @@ public class user extends AppCompatActivity {
                         String brand = document.getString("brand");
                         String model = document.getString("model");
                         String year = document.getString("year");
+                        String color = document.getString("color");
 
                         // Update the UI
-                        updateCarUI(brand, model, year);
+                        updateCarUI(brand, model, year, color);
                     } else {
                         carNameText.setText("No Car Registered");
                     }
@@ -117,7 +118,7 @@ public class user extends AppCompatActivity {
                 });
     }
 
-    private void updateCarUI(String brand, String model, String year) {
+    private void updateCarUI(String brand, String model, String year, String color) {
         if (brand == null || model == null) return;
 
         // A. Set the Text (e.g. "Toyota Corolla")
@@ -127,6 +128,7 @@ public class user extends AppCompatActivity {
         // B. Smart Image Logic
         String cleanBrand = brand.toLowerCase().trim();
         String cleanModel = model.toLowerCase().trim();
+        String cleanColor = model.toLowerCase().trim();
 
         // Try Specific Year: "car_toyota_corolla_2015"
         String specificYearKey = "car_" + cleanBrand + "_" + cleanModel + "_" + year;
@@ -137,7 +139,7 @@ public class user extends AppCompatActivity {
             carImageDisplay.setImageResource(imageResId);
         } else {
             // Fallback: Try generic "car_toyota_corolla"
-            String genericKey = "car_" + cleanBrand + "_" + cleanModel;
+            String genericKey = "car_" + cleanBrand + "_" + cleanModel + "_" + color;
             int genericResId = getResources().getIdentifier(genericKey, "drawable", getPackageName());
 
             if (genericResId != 0) {
