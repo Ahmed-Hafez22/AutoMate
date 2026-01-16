@@ -1,5 +1,9 @@
 package com.example.automate;
 
+import android.util.Base64;
+import android.graphics.BitmapFactory;
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
 import android.content.Intent;
 import android.graphics.Bitmap;
 import android.net.Uri;
@@ -25,7 +29,6 @@ import androidx.core.view.WindowInsetsCompat;
 import com.bumptech.glide.Glide;
 import com.google.android.gms.tasks.OnSuccessListener;
 import com.google.firebase.auth.FirebaseAuth;
-import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.firestore.DocumentReference;
 import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FirebaseFirestore;
@@ -43,6 +46,8 @@ public class Setting extends AppCompatActivity{
             profilePicture.setImageTintList(null);
 
             Glide.with(this).load(imageBitmap).circleCrop().into(profilePicture);
+
+            saveImageToFirestore(null, imageBitmap);
         }
     });
 
@@ -56,7 +61,6 @@ public class Setting extends AppCompatActivity{
 
             profilePicture.setImageTintList(null);
 
-
             try {
                 getContentResolver().takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION);
             } catch (SecurityException e) {
@@ -65,6 +69,8 @@ public class Setting extends AppCompatActivity{
         } else {
             Log.d("Photo Picker", "No Media selected");
         }
+
+            saveImageToFirestore(uri, null);
     });
 
     @Override
@@ -105,6 +111,17 @@ public class Setting extends AppCompatActivity{
 
                     userNameField.setText(userNameFromDb);
                     phoneNumberField.setText(phoneNumberFromDb);
+
+                    String base64String = documentSnapshot.getString("profilePictureBase64");
+
+                    if (base64String != null && !base64String.isEmpty()) {
+                        byte[] decodeString = Base64.decode(base64String, Base64.DEFAULT);
+
+                        Bitmap decodedByte = BitmapFactory.decodeByteArray(decodeString, 0, decodeString.length);
+
+                        profilePicture.setImageTintList(null);
+                        Glide.with(Setting.this).load(decodedByte).circleCrop().into(profilePicture);
+                    }
                 }
             }
         });
@@ -132,5 +149,41 @@ public class Setting extends AppCompatActivity{
         });
         builder.show();
     }
+
+    private String encodeImageToBase64(Bitmap profilePicture) {
+        ByteArrayOutputStream baos = new ByteArrayOutputStream();
+        profilePicture.compress(Bitmap.CompressFormat.JPEG, 50, baos);
+        byte[] imageBytes = baos.toByteArray();
+        return Base64.encodeToString(imageBytes, Base64.DEFAULT);
+    }
+
+    private void saveImageToFirestore(Uri imageUri, Bitmap imageBitmap) {
+        Bitmap bitmaoToSave = imageBitmap;
+
+        if(imageUri != null) {
+            try{
+                bitmaoToSave = MediaStore.Images.Media.getBitmap(getContentResolver(), imageUri);
+            } catch (IOException e) {
+                e.printStackTrace();
+                return;
+            }
+        }
+
+        if (bitmaoToSave == null) return;
+
+        String imageString = encodeImageToBase64(bitmaoToSave);
+
+        String userId = FirebaseAuth.getInstance().getCurrentUser().getUid();
+
+        FirebaseFirestore.getInstance().collection("users").document(userId)
+                .update("profilePictureBase64", imageString)
+                .addOnSuccessListener(aVoid -> {
+                    Log.d("Firestore", "Image got saved Successfully");
+                }).addOnFailureListener(e -> {
+                    Log.e("Firestore", "save failed: " + e.getMessage());
+                });
+    }
+
+
 
 }
