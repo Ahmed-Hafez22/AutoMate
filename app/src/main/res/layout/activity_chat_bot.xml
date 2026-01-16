@@ -49,6 +49,33 @@
         app:layout_constraintBottom_toTopOf="@+id/inputLayout"
         app:layout_constraintTop_toBottomOf="@+id/headerLine"
         app:layout_constraintVertical_bias="1.0" />
+    <androidx.cardview.widget.CardView
+        android:id="@+id/imagePreviewContainer"
+        android:layout_width="100dp"
+        android:layout_height="100dp"
+        android:layout_marginBottom="10dp"
+        android:layout_marginStart="16dp"
+        android:visibility="gone"
+        app:cardCornerRadius="12dp"
+        app:layout_constraintBottom_toTopOf="@+id/inputLayout"
+        app:layout_constraintStart_toStartOf="parent">
+
+        <ImageView
+            android:id="@+id/imagePreview"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:scaleType="centerCrop" />
+
+        <ImageButton
+            android:id="@+id/removeImageBtn"
+            android:layout_width="24dp"
+            android:layout_height="24dp"
+            android:background="#99000000"
+            android:src="@drawable/baseline_close_24"
+            android:layout_gravity="top|end"
+            app:tint="#FFFFFF"/>
+    </androidx.cardview.widget.CardView>
+
     <LinearLayout
         android:id="@+id/inputLayout"
         android:layout_width="match_parent"
@@ -58,6 +85,15 @@
         android:gravity="center_vertical"
         android:background="#0A0F1F"
         app:layout_constraintBottom_toBottomOf="parent">
+
+        <ImageButton
+            android:id="@+id/attachBtn"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:layout_marginEnd="8dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:src="@drawable/baseline_attach_file_24"
+            app:tint="#FFFFFF" />
 
         <EditText
             android:id="@+id/messageInput"
@@ -69,7 +105,7 @@
             android:textColorHint="#A0A0A0"
             android:textColor="#FFFFFF"
             android:paddingStart="20dp"
-            android:paddingEnd="100dp"
+            android:paddingEnd="20dp"
             android:gravity="center_vertical" />
 
         <ImageButton
@@ -80,7 +116,6 @@
             android:background="?attr/selectableItemBackgroundBorderless"
             android:src="@drawable/baseline_arrow_forward_24"
             app:tint="#FFFFFF"/>
-
     </LinearLayout>
 
 </androidx.constraintlayout.widget.ConstraintLayout>

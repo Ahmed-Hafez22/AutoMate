@@ -1,26 +1,59 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<androidx.constraintlayout.widget.ConstraintLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="#0A0F1F"
-    tools:context=".MainActivity" >
+    tools:context=".MainActivity">
+
+    <ImageButton
+        android:id="@+id/btn_More"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
+        android:layout_marginTop="24dp"
+        android:layout_marginEnd="24dp"
+        android:background="?attr/selectableItemBackgroundBorderless"
+        app:srcCompat="@drawable/more"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <ImageButton
+        android:id="@+id/btn_ChatAi"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
+        android:layout_marginEnd="8dp"
+        android:background="?attr/selectableItemBackgroundBorderless"
+        android:src="@drawable/chatai"
+        app:layout_constraintBottom_toBottomOf="@+id/btn_More"
+        app:layout_constraintEnd_toStartOf="@+id/btn_More"
+        app:layout_constraintTop_toTopOf="@+id/btn_More" />
 
     <TextView
         android:id="@+id/car_name"
-        android:layout_width="wrap_content"
+        android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:text="Sunny"
+        android:layout_marginStart="24dp"
+        android:layout_marginEnd="16dp"
+
+        android:text="Car is Loading..."
         android:textColor="#FBFBFB"
-        android:textSize="70sp"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintHorizontal_bias="0.072"
+        android:textSize="32sp"
+        android:textStyle="bold"
+
+        android:maxLines="1"
+        android:ellipsize="end"
+
+        app:autoSizeTextType="uniform"
+        app:autoSizeMinTextSize="16sp"
+        app:autoSizeMaxTextSize="32sp"
+
+        app:layout_constraintBottom_toBottomOf="@+id/btn_ChatAi"
+        app:layout_constraintEnd_toStartOf="@+id/btn_ChatAi"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintVertical_bias="0.052" />
+        app:layout_constraintTop_toTopOf="@+id/btn_ChatAi" />
 
     <ImageView
         android:id="@+id/BackGroundCar"
@@ -28,128 +61,91 @@
         android:layout_height="wrap_content"
         android:contentDescription="@null"
         app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintHorizontal_bias="0.0"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintVertical_bias="0.498"
         app:srcCompat="@drawable/bpcar" />
 
     <ImageView
         android:id="@+id/car_image"
-        android:layout_width="wrap_content"
+        android:layout_width="0dp"
         android:layout_height="wrap_content"
-        app:layout_constraintBottom_toBottomOf="parent"
+        android:adjustViewBounds="true"
+        android:contentDescription="Car Image"
+        app:layout_constraintBottom_toTopOf="@+id/BackgroundIcon"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent"
-        app:srcCompat="@drawable/car_nissan_sunny_white"
-        android:contentDescription="@null" />
-
-    <ImageButton
-        android:id="@+id/btn_ChatAi"
-        android:layout_width="48dp"
-        android:layout_height="48dp"
-        android:background="?attr/selectableItemBackgroundBorderless"
-        android:layout_marginStart="94dp"
-        android:layout_marginBottom="17dp"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintHorizontal_bias="0.728"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintVertical_bias="0.104"
-        android:src="@drawable/chatai"
-        />
-
-    <ImageButton
-        android:id="@+id/btn_More"
-        android:layout_width="48dp"
-        android:layout_height="48dp"
-        android:background="?attr/selectableItemBackgroundBorderless"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintHorizontal_bias="0.955"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintVertical_bias="0.101"
-        app:srcCompat="@drawable/more"
-        />
-
+        app:layout_constraintTop_toBottomOf="@+id/car_name" />
 
     <ImageView
         android:id="@+id/BackgroundIcon"
-        android:layout_width="349dp"
-        android:layout_height="48dp"
+        android:layout_width="0dp"
+        android:layout_height="60dp"
+        android:layout_marginStart="24dp"
+        android:layout_marginEnd="24dp"
+        android:layout_marginBottom="24dp"
+        android:scaleType="fitXY"
         android:contentDescription="@null"
+        app:srcCompat="@drawable/rec"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintVertical_bias="0.919"
-        app:srcCompat="@drawable/rec" />
+        app:layout_constraintStart_toStartOf="parent" />
 
     <ImageButton
         android:id="@+id/btn_Home"
         android:layout_width="48dp"
         android:layout_height="48dp"
         android:background="?attr/selectableItemBackgroundBorderless"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintHorizontal_bias="0.165"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintVertical_bias="0.919"
-        app:srcCompat="@drawable/home" />
+        app:srcCompat="@drawable/home"
+        app:layout_constraintBottom_toBottomOf="@+id/BackgroundIcon"
+        app:layout_constraintEnd_toStartOf="@+id/btn_Shopping"
+        app:layout_constraintHorizontal_chainStyle="spread"
+        app:layout_constraintStart_toStartOf="@+id/BackgroundIcon"
+        app:layout_constraintTop_toTopOf="@+id/BackgroundIcon" />
 
     <ImageButton
         android:id="@+id/btn_Shopping"
         android:layout_width="48dp"
         android:layout_height="48dp"
         android:background="?attr/selectableItemBackgroundBorderless"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintHorizontal_bias="0.327"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintVertical_bias="0.919"
-        app:srcCompat="@drawable/shopping" />
+        app:srcCompat="@drawable/shopping"
+        app:layout_constraintBottom_toBottomOf="@+id/BackgroundIcon"
+        app:layout_constraintEnd_toStartOf="@+id/btn_Search"
+        app:layout_constraintStart_toEndOf="@+id/btn_Home"
+        app:layout_constraintTop_toTopOf="@+id/BackgroundIcon" />
 
     <ImageButton
         android:id="@+id/btn_Search"
         android:layout_width="48dp"
         android:layout_height="48dp"
         android:background="?attr/selectableItemBackgroundBorderless"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintHorizontal_bias="0.498"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintVertical_bias="0.919"
-        app:srcCompat="@drawable/search" />
+        app:srcCompat="@drawable/search"
+        app:layout_constraintBottom_toBottomOf="@+id/BackgroundIcon"
+        app:layout_constraintEnd_toStartOf="@+id/chatingBtn"
+        app:layout_constraintStart_toEndOf="@+id/btn_Shopping"
+        app:layout_constraintTop_toTopOf="@+id/BackgroundIcon" />
 
     <ImageButton
         android:id="@+id/chatingBtn"
         android:layout_width="48dp"
         android:layout_height="48dp"
         android:background="?attr/selectableItemBackgroundBorderless"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintHorizontal_bias="0.663"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintVertical_bias="0.919"
-        app:srcCompat="@drawable/chatengineer" />
+        app:srcCompat="@drawable/chatengineer"
+        app:layout_constraintBottom_toBottomOf="@+id/BackgroundIcon"
+        app:layout_constraintEnd_toStartOf="@+id/btn_profile"
+        app:layout_constraintStart_toEndOf="@+id/btn_Search"
+        app:layout_constraintTop_toTopOf="@+id/BackgroundIcon" />
 
     <ImageButton
         android:id="@+id/btn_profile"
         android:layout_width="48dp"
         android:layout_height="48dp"
         android:background="?attr/selectableItemBackgroundBorderless"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintHorizontal_bias="0.823"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintVertical_bias="0.919"
-        app:srcCompat="@drawable/profile" />
+        app:srcCompat="@drawable/profile"
+        app:layout_constraintBottom_toBottomOf="@+id/BackgroundIcon"
+        app:layout_constraintEnd_toEndOf="@+id/BackgroundIcon"
+        app:layout_constraintStart_toEndOf="@+id/chatingBtn"
+        app:layout_constraintTop_toTopOf="@+id/BackgroundIcon" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>
