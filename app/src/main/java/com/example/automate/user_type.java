@@ -20,6 +20,9 @@ public class user_type extends AppCompatActivity {
     FirebaseFirestore db;
     ImageButton backBtn;
     Button engButton, userBtn;
+    String socialName, socialEmail, socialPhoto;
+    boolean isSocialLogin;
+
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -27,7 +30,11 @@ public class user_type extends AppCompatActivity {
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_user_type);
 
-        // Connect XML with Java
+        socialName = getIntent().getStringExtra("SOCIAL_NAME");
+        socialEmail = getIntent().getStringExtra("SOCIAL_EMAIL");
+        socialPhoto = getIntent().getStringExtra("SOCIAL_PHOTO");
+        isSocialLogin = getIntent().getBooleanExtra("IS_SOCIAL_LOGIN", false);
+
         backBtn = findViewById(R.id.backBtn);
         engButton = findViewById(R.id.engBtn);
         userBtn = findViewById(R.id.userBtn);
@@ -65,23 +72,24 @@ public class user_type extends AppCompatActivity {
                 .addOnSuccessListener(aVoid -> {
                     Toast.makeText(this, "Profile Created!", Toast.LENGTH_SHORT).show();
 
+                    Intent intent;
                     if (finalType.equals("User")) {
-                        goToCarReg();
+                        intent = new Intent(user_type.this, user_car_reg.class);
                     } else {
-                        goToEngineerPage();
+                        intent = new Intent(user_type.this, Engineer.class);
                     }
+
+                    intent.putExtra("SOCIAL_NAME", socialName);
+                    intent.putExtra("SOCIAL_EMAIL", socialEmail);
+                    intent.putExtra("SOCIAL_PHOTO", socialPhoto);
+                    intent.putExtra("IS_SOCIAL_LOGIN", isSocialLogin);
+
+                    startActivity(intent);
+                    finish();
+
                 })
                 .addOnFailureListener(e -> {
                     Toast.makeText(this, "Error: " + e.getMessage(), Toast.LENGTH_SHORT).show();
                 });
-    }
-
-    private void goToEngineerPage() {
-    }
-
-    private void goToCarReg() {
-        Intent goToCarReg = new Intent(user_type.this, user_car_reg.class);
-        startActivity(goToCarReg);
-        finish();
     }
 }

@@ -9,10 +9,12 @@ import android.graphics.Bitmap;
 import android.net.Uri;
 import android.os.Bundle;
 import android.provider.MediaStore;
-import android.text.Layout;
 import android.util.Log;
 import android.view.View;
-import android.widget.Button;
+import com.google.android.gms.auth.api.signin.GoogleSignIn;
+import com.google.android.gms.auth.api.signin.GoogleSignInClient;
+import com.google.android.gms.auth.api.signin.GoogleSignInOptions;
+import com.facebook.login.LoginManager;
 import android.widget.ImageView;
 import android.widget.TextView;
 
@@ -37,6 +39,7 @@ public class Setting extends AppCompatActivity{
 
 
     ImageView profilePicture;
+    GoogleSignInClient mGoogleSignInClient;
 
     ActivityResultLauncher<Intent> cameraLuncher = registerForActivityResult(new ActivityResultContracts.StartActivityForResult(), result ->{
         if (result.getResultCode() == RESULT_OK && result.getData() != null) {
@@ -78,6 +81,13 @@ public class Setting extends AppCompatActivity{
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_setting);
+
+        GoogleSignInOptions gso = new GoogleSignInOptions.Builder(GoogleSignInOptions.DEFAULT_SIGN_IN)
+                .requestIdToken(getString(R.string.default_web_client_id))
+                .requestEmail()
+                .build();
+        mGoogleSignInClient = GoogleSignIn.getClient(this, gso);
+
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
             Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
@@ -168,19 +178,25 @@ public class Setting extends AppCompatActivity{
             }
         });
 
-        logout.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                FirebaseAuth.getInstance().signOut();
+        logout.setOnClickListener(v -> performLogout());
+        logoutBtn.setOnClickListener(v -> performLogout());
+    }
 
+
+    private void performLogout() {
+        LoginManager.getInstance().logOut();
+
+        FirebaseAuth.getInstance().signOut();
+
+        if (mGoogleSignInClient != null) {
+            mGoogleSignInClient.signOut().addOnCompleteListener(this, task -> {
                 Intent goToLogIn = new Intent(Setting.this, welcome2.class);
                 goToLogIn.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
                 startActivity(goToLogIn);
                 finish();
-            }
-        });
+            });
+        }
     }
-
     private void showImagePictureOptions() {
         String [] options = {"Take Photo" , "Upload From Gallery"};
 

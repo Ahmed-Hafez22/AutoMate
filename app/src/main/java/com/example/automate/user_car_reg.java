@@ -1,10 +1,9 @@
 package com.example.automate;
 
-import static androidx.core.content.ContextCompat.startActivity;
-
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.graphics.Bitmap;
 import android.graphics.Color;
 import android.os.Bundle;
 import android.text.Editable;
@@ -22,21 +21,22 @@ import android.widget.CheckBox;
 import android.widget.EditText;
 import android.widget.ImageButton;
 import android.widget.ImageView;
-import android.widget.LinearLayout;
+import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.core.graphics.Insets;
-import androidx.core.view.ViewCompat;
-import androidx.core.view.WindowInsetsCompat;
 
+import com.bumptech.glide.Glide;
+import com.bumptech.glide.request.FutureTarget;
 import com.google.firebase.auth.AuthCredential;
 import com.google.firebase.auth.EmailAuthProvider;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.firestore.FirebaseFirestore;
+import com.google.firebase.firestore.SetOptions;
 
+import java.io.ByteArrayOutputStream;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -50,14 +50,14 @@ public class user_car_reg extends AppCompatActivity {
     Button nextBtn;
     ImageButton backBtn;
 
-    // Car Preview Views
     ImageView carDisplayImage;
-    View boxRed, boxBlack, boxWhite; // NO BLUE BOX HERE
+    View boxRed, boxBlack, boxWhite;
     View carPreviewContainer;
     ImageButton togglePreviewBtn;
 
-    // Logic Variables
-    String selectedColor = "white";
+    private String finalBase64Image = "";
+    private boolean isSocialLogin = false;
+    private String selectedColor = "white";
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -68,7 +68,6 @@ public class user_car_reg extends AppCompatActivity {
         mAuth = FirebaseAuth.getInstance();
         db = FirebaseFirestore.getInstance();
 
-        // Bind Views
         carField = findViewById(R.id.carField);
         modelField = findViewById(R.id.carModel);
         manuYearField = findViewById(R.id.manuYearField);
@@ -86,6 +85,22 @@ public class user_car_reg extends AppCompatActivity {
         carPreviewContainer = findViewById(R.id.carPreviewContainer);
         togglePreviewBtn = findViewById(R.id.togglePreviewBtn);
 
+        isSocialLogin = getIntent().getBooleanExtra("IS_SOCIAL_LOGIN", false);
+        String socialPhoto = getIntent().getStringExtra("SOCIAL_PHOTO");
+
+        if (isSocialLogin) {
+            confirmPasswordField.setVisibility(View.GONE);
+            addressField.setVisibility(View.GONE);
+
+            if (findViewById(R.id.labelConfirm) != null) findViewById(R.id.labelConfirm).setVisibility(View.INVISIBLE);
+            if (findViewById(R.id.labelAddress) != null) findViewById(R.id.labelAddress).setVisibility(View.INVISIBLE);
+            if (findViewById(R.id.passwordToggle) != null) findViewById(R.id.passwordToggle).setVisibility(View.INVISIBLE);
+
+            if (socialPhoto != null && !socialPhoto.isEmpty()) {
+                downloadSocialPhoto(socialPhoto);
+            }
+        }
+
         setUpPasswordToggle(findViewById(R.id.passwordToggle), confirmPasswordField);
         setUpColorLogic();
         setUpDynamicImageLoading();
@@ -101,121 +116,108 @@ public class user_car_reg extends AppCompatActivity {
 
         SpannableString privacyAndPolicy = new SpannableString("I Agree with Privacy and Policy");
         int blueColor = Color.parseColor("#018EDE");
-
         privacyAndPolicy.setSpan(new UnderlineSpan(), 13, 20, 0);
         privacyAndPolicy.setSpan(new ForegroundColorSpan(blueColor), 13, 20, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE);
-
         privacyAndPolicy.setSpan(new UnderlineSpan(), 25, 31, 0);
         privacyAndPolicy.setSpan(new ForegroundColorSpan(blueColor), 25, 31, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE);
         termsBox.setText(privacyAndPolicy);
     }
 
-    private void setUpDynamicImageLoading() {
-        TextWatcher imageUpdater = new TextWatcher() {
-            @Override
-            public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
-            @Override
-            public void onTextChanged(CharSequence s, int start, int before, int count) {}
-            @Override
-            public void afterTextChanged(Editable s) {
-                updateCarImage();
+    private void downloadSocialPhoto(String url) {
+        nextBtn.setEnabled(false);
+        nextBtn.setText("Downloading Photo...");
+        nextBtn.setBackgroundColor(Color.GRAY);
+
+        new Thread(() -> {
+            try {
+                FutureTarget<Bitmap> futureTarget = Glide.with(this)
+                        .asBitmap()
+                        .load(url)
+                        .submit();
+
+                Bitmap bitmap = futureTarget.get();
+
+                ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
+                bitmap.compress(Bitmap.CompressFormat.JPEG, 80, outputStream);
+                byte[] byteArr = outputStream.toByteArray();
+
+                finalBase64Image = android.util.Base64.encodeToString(byteArr, android.util.Base64.DEFAULT);
+
+                runOnUiThread(() -> {
+                    Toast.makeText(this, "Photo Ready!", Toast.LENGTH_SHORT).show();
+                    nextBtn.setEnabled(true);
+                    nextBtn.setText("Next");
+                    nextBtn.setBackgroundColor(Color.parseColor("#018EDE")); // Restore Blue
+                });
+
+            } catch (Exception e) {
+                e.printStackTrace();
+                runOnUiThread(() -> {
+                    Toast.makeText(this, "Photo Download Failed (Continuing without)", Toast.LENGTH_SHORT).show();
+                    nextBtn.setEnabled(true);
+                    nextBtn.setText("Next");
+                    nextBtn.setBackgroundColor(Color.parseColor("#018EDE"));
+                });
             }
-        };
-        carField.addTextChangedListener(imageUpdater);
-        modelField.addTextChangedListener(imageUpdater);
-    }
-
-    private void setUpColorLogic() {
-        // NO BLUE BOX LOGIC HERE
-        boxRed.setOnClickListener(v -> {
-            selectedColor = "red";
-            updateCarImage();
-        });
-
-        boxBlack.setOnClickListener(v -> {
-            selectedColor = "black";
-            updateCarImage();
-        });
-
-        boxWhite.setOnClickListener(v -> {
-            selectedColor = "white";
-            updateCarImage();
-        });
-    }
-
-    private void updateCarImage() {
-        String brand = carField.getText().toString().trim().toLowerCase().replace(" ", "_");
-        String model = modelField.getText().toString().trim().toLowerCase().replace(" ", "_");
-
-        if (brand.isEmpty() || model.isEmpty()) {
-            carDisplayImage.setImageResource(R.drawable.automate_logo);
-            return;
-        }
-
-        String imageName = "car_" + brand + "_" + model + "_" + selectedColor;
-        int resourceId = getResources().getIdentifier(imageName, "drawable", getPackageName());
-
-        if (resourceId != 0) {
-            carDisplayImage.setImageResource(resourceId);
-        } else {
-            carDisplayImage.setImageResource(R.drawable.automate_logo);
-        }
-    }
-
-    private void setUpPreviewToggle() {
-        togglePreviewBtn.setOnClickListener(v -> {
-            if (carPreviewContainer.getVisibility() == View.VISIBLE) {
-                carPreviewContainer.setVisibility(View.GONE);
-                togglePreviewBtn.setRotation(0);
-            } else {
-                carPreviewContainer.setVisibility(View.VISIBLE);
-                togglePreviewBtn.setRotation(90);
-            }
-        });
-    }
-
-    private void setUpPasswordToggle(ImageButton toggleBtn, EditText field) {
-        toggleBtn.setOnClickListener(v -> {
-            if (field.getTransformationMethod().equals(PasswordTransformationMethod.getInstance())) {
-                field.setTransformationMethod(HideReturnsTransformationMethod.getInstance());
-                toggleBtn.setImageResource(R.drawable.baseline_visibility_24);
-            } else {
-                field.setTransformationMethod(PasswordTransformationMethod.getInstance());
-                toggleBtn.setImageResource(R.drawable.baseline_visibility_off_24);
-            }
-            field.setSelection(field.getText().length());
-        });
+        }).start();
     }
 
     private void attemptCarRegistration() {
         String car = carField.getText().toString().trim();
         String carModel = modelField.getText().toString().trim();
         String manuYear = manuYearField.getText().toString().trim();
-        String address = addressField.getText().toString().trim();
-        String confirmPass = confirmPasswordField.getText().toString().trim();
 
         if (TextUtils.isEmpty(car)) { carField.setError("Car Brand is required"); return; }
         if (TextUtils.isEmpty(carModel)) { modelField.setError("Car Model is required"); return; }
         if (TextUtils.isEmpty(manuYear)) { manuYearField.setError("Year is required"); return; }
-        if (TextUtils.isEmpty(address)) { addressField.setError("Address is required"); return; }
-        if (TextUtils.isEmpty(confirmPass)) { confirmPasswordField.setError("Please confirm your password"); return; }
-
         if (!termsBox.isChecked()) {
             Toast.makeText(this, "Please accept the terms", Toast.LENGTH_SHORT).show();
             return;
         }
 
-        FirebaseUser user = mAuth.getCurrentUser();
-        if (user != null) {
-            AuthCredential credential = EmailAuthProvider.getCredential(user.getEmail(), confirmPass);
-            user.reauthenticate(credential).addOnSuccessListener(aVoid -> {
-                checkAddressAndSaveCar(user.getUid(), address, car, carModel, manuYear);
-            }).addOnFailureListener(e -> {
-                confirmPasswordField.setError("Incorrect Password");
-                confirmPasswordField.requestFocus();
-            });
+        if (isSocialLogin) {
+            saveSocialUserAndCar(car, carModel, manuYear);
+        } else {
+            // Normal User Logic
+            String address = addressField.getText().toString().trim();
+            String confirmPass = confirmPasswordField.getText().toString().trim();
+
+            if (TextUtils.isEmpty(address)) { addressField.setError("Address is required"); return; }
+            if (TextUtils.isEmpty(confirmPass)) { confirmPasswordField.setError("Confirm password"); return; }
+
+            FirebaseUser user = mAuth.getCurrentUser();
+            if (user != null) {
+                AuthCredential credential = EmailAuthProvider.getCredential(user.getEmail(), confirmPass);
+                user.reauthenticate(credential).addOnSuccessListener(aVoid -> {
+                    checkAddressAndSaveCar(user.getUid(), address, car, carModel, manuYear);
+                }).addOnFailureListener(e -> {
+                    confirmPasswordField.setError("Incorrect Password");
+                });
+            }
         }
     }
+
+    private void saveSocialUserAndCar(String car, String model, String year) {
+        String uid = mAuth.getCurrentUser().getUid();
+
+        Map<String, Object> userData = new HashMap<>();
+        userData.put("name", getIntent().getStringExtra("SOCIAL_NAME"));
+        userData.put("email", getIntent().getStringExtra("SOCIAL_EMAIL"));
+
+        if (!finalBase64Image.isEmpty()) {
+            userData.put("profilePictureBase64", finalBase64Image);
+        } else {
+            android.util.Log.e("SAVE_ERROR", "Base64 Image is Empty!");
+        }
+
+        db.collection("users").document(uid)
+                .set(userData, SetOptions.merge())
+                .addOnSuccessListener(aVoid -> {
+                    saveCarToCollection(uid, car, model, year);
+                })
+                .addOnFailureListener(e -> Toast.makeText(this, "Error saving profile: " + e.getMessage(), Toast.LENGTH_SHORT).show());
+    }
+
 
     private void checkAddressAndSaveCar(String uid, String address, String car, String carModel, String manuYear) {
         db.collection("users").document(uid).get()
@@ -261,5 +263,63 @@ public class user_car_reg extends AppCompatActivity {
         Intent goToUserPage = new Intent(user_car_reg.this, user.class);
         startActivity(goToUserPage);
         finish();
+    }
+
+    private void setUpDynamicImageLoading() {
+        TextWatcher imageUpdater = new TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) {}
+            @Override
+            public void afterTextChanged(Editable s) {
+                updateCarImage();
+            }
+        };
+        carField.addTextChangedListener(imageUpdater);
+        modelField.addTextChangedListener(imageUpdater);
+    }
+
+    private void setUpColorLogic() {
+        boxRed.setOnClickListener(v -> { selectedColor = "red"; updateCarImage(); });
+        boxBlack.setOnClickListener(v -> { selectedColor = "black"; updateCarImage(); });
+        boxWhite.setOnClickListener(v -> { selectedColor = "white"; updateCarImage(); });
+    }
+
+    private void updateCarImage() {
+        String brand = carField.getText().toString().trim().toLowerCase().replace(" ", "_");
+        String model = modelField.getText().toString().trim().toLowerCase().replace(" ", "_");
+        if (brand.isEmpty() || model.isEmpty()) {
+            carDisplayImage.setImageResource(R.drawable.automate_logo);
+            return;
+        }
+        String imageName = "car_" + brand + "_" + model + "_" + selectedColor;
+        int resourceId = getResources().getIdentifier(imageName, "drawable", getPackageName());
+        carDisplayImage.setImageResource(resourceId != 0 ? resourceId : R.drawable.automate_logo);
+    }
+
+    private void setUpPreviewToggle() {
+        togglePreviewBtn.setOnClickListener(v -> {
+            if (carPreviewContainer.getVisibility() == View.VISIBLE) {
+                carPreviewContainer.setVisibility(View.GONE);
+                togglePreviewBtn.setRotation(0);
+            } else {
+                carPreviewContainer.setVisibility(View.VISIBLE);
+                togglePreviewBtn.setRotation(90);
+            }
+        });
+    }
+
+    private void setUpPasswordToggle(ImageButton toggleBtn, EditText field) {
+        toggleBtn.setOnClickListener(v -> {
+            if (field.getTransformationMethod().equals(PasswordTransformationMethod.getInstance())) {
+                field.setTransformationMethod(HideReturnsTransformationMethod.getInstance());
+                toggleBtn.setImageResource(R.drawable.baseline_visibility_24);
+            } else {
+                field.setTransformationMethod(PasswordTransformationMethod.getInstance());
+                toggleBtn.setImageResource(R.drawable.baseline_visibility_off_24);
+            }
+            field.setSelection(field.getText().length());
+        });
     }
 }

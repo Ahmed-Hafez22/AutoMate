@@ -273,14 +273,40 @@ public class Sign_in extends AppCompatActivity {
     private void checkUserTypeAndRedirect(String userId) {
         db.collection("users").document(userId).get()
                 .addOnSuccessListener(documentSnapshot -> {
-                    if (documentSnapshot.exists())
-                    {
+                    if (documentSnapshot.exists()) {
                         String Type = documentSnapshot.getString("userType");
                         Toast.makeText(Sign_in.this, "Welcome back!", Toast.LENGTH_SHORT).show();
                         goToNextScreen(Type);
                     } else {
+                        FirebaseUser user = mAuth.getCurrentUser();
                         Intent goToUserType = new Intent(Sign_in.this, user_type.class);
-                        goToUserType.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK |Intent.FLAG_ACTIVITY_CLEAR_TASK);
+
+                        if (user != null) {
+                            String name = user.getDisplayName();
+                            String email = user.getEmail();
+                            String photoUrl = "";
+
+                            for (com.google.firebase.auth.UserInfo profile : user.getProviderData()) {
+                                if (profile.getProviderId().equals("facebook.com")) {
+                                    String fbId = profile.getUid();
+                                    photoUrl = "https://graph.facebook.com/" + fbId + "/picture?type=large";
+                                    break;
+                                } else if (profile.getProviderId().equals("google.com") && photoUrl.isEmpty()) {
+                                    photoUrl = profile.getPhotoUrl().toString();
+                                }
+                            }
+
+                            if (photoUrl.isEmpty() && user.getPhotoUrl() != null) {
+                                photoUrl = user.getPhotoUrl().toString();
+                            }
+
+                            goToUserType.putExtra("SOCIAL_NAME", name);
+                            goToUserType.putExtra("SOCIAL_EMAIL", email);
+                            goToUserType.putExtra("SOCIAL_PHOTO", photoUrl);
+                            goToUserType.putExtra("IS_SOCIAL_LOGIN", true);
+                        }
+
+                        goToUserType.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
                         startActivity(goToUserType);
                         finish();
                     }
