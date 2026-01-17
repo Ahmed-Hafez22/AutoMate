@@ -14,25 +14,48 @@ import android.util.Patterns;
 import android.view.View;
 import android.widget.EditText;
 import android.widget.ImageButton;
+import android.widget.ImageView;
 import android.widget.TextView;
 import android.widget.Toast;
-
 import androidx.activity.EdgeToEdge;
+import androidx.annotation.NonNull;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
-
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.firestore.FirebaseFirestore;
+import androidx.annotation.Nullable;
+import java.util.Arrays;
+import com.google.android.gms.auth.api.signin.GoogleSignIn;
+import com.google.android.gms.auth.api.signin.GoogleSignInAccount;
+import com.google.android.gms.auth.api.signin.GoogleSignInClient;
+import com.google.android.gms.auth.api.signin.GoogleSignInOptions;
+import com.google.android.gms.common.api.ApiException;
+import com.google.android.gms.tasks.Task;
+import com.facebook.AccessToken;
+import com.facebook.CallbackManager;
+import com.facebook.FacebookCallback;
+import com.facebook.FacebookException;
+import com.facebook.login.LoginManager;
+import com.facebook.login.LoginResult;
+import com.google.firebase.auth.AuthCredential;
+import com.google.firebase.auth.FacebookAuthProvider;
+import com.google.firebase.auth.GoogleAuthProvider;
+import com.google.firebase.auth.FirebaseUser;
 
 public class Sign_in extends AppCompatActivity {
 
     EditText passwordField, emailField;
-
     FirebaseAuth mAuth;
+    View ContentLayout;
     FirebaseFirestore db;
+
+    private GoogleSignInClient mGoogleSignInClient;
+    private CallbackManager mCallbackManager;
+    private static final int RC_SIGN_IN = 9001;
+    ImageView googleBtn, facebookBtn;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -42,6 +65,25 @@ public class Sign_in extends AppCompatActivity {
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
             Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
+
+            ContentLayout = findViewById(R.id.scrollContent);
+
+            boolean isKeyboardVisible = insets.isVisible(WindowInsetsCompat.Type.ime());
+
+            int paddingInDp = 300;
+            float scale = getResources().getDisplayMetrics().density;
+            int paddingInPx = (int) (paddingInDp * scale + 0.5f);
+            int defaultPadding = (int) (50 * scale + 0.5f);
+
+            if (isKeyboardVisible)
+            {
+                ContentLayout.setPadding(0,0,0,paddingInPx);
+            }
+            else
+            {
+                ContentLayout.setPadding(0,0,0,defaultPadding);
+            }
+
             return insets;
         });
 
@@ -62,7 +104,7 @@ public class Sign_in extends AppCompatActivity {
 
         setUpPasswordToggle(findViewById(R.id.passwordToggle), passwordField);
 
-        TextView textView15 = findViewById(R.id.textView15);
+        TextView signUpLink = findViewById(R.id.signUpLink);
 
         findViewById(R.id.forgetPassword).setOnClickListener(v -> showForgetPasswordDialog());
 
@@ -72,15 +114,90 @@ public class Sign_in extends AppCompatActivity {
         content.setSpan(new UnderlineSpan(),23, 30, 0);
         content.setSpan(new ForegroundColorSpan(blueColor), 23, 30, Spannable.SPAN_EXCLUSIVE_INCLUSIVE);
 
-        textView15.setText(content);
+        signUpLink.setText(content);
 
-        textView15.setOnClickListener(v -> {
+        signUpLink.setOnClickListener(v -> {
             Intent goToSignUp = new Intent(Sign_in.this, Sign_Up.class);
             startActivity(goToSignUp);
             finish();
         });
 
         findViewById(R.id.signInBtn).setOnClickListener(v -> attemptLogin());
+
+        googleBtn = findViewById(R.id.btnGoogle);
+        facebookBtn = findViewById(R.id.btnFacebook);
+
+         GoogleSignInOptions gso = new GoogleSignInOptions.Builder(GoogleSignInOptions.DEFAULT_SIGN_IN)
+                 .requestIdToken(getString(R.string.default_web_client_id))
+                 .requestEmail()
+                 .build();
+
+         mGoogleSignInClient = GoogleSignIn.getClient(this, gso);
+         googleBtn.setOnClickListener(v -> SignInWithGoogle());
+
+         mCallbackManager = CallbackManager.Factory.create();
+
+         facebookBtn.setOnClickListener(v -> {
+             LoginManager.getInstance().logInWithReadPermissions(Sign_in.this, Arrays.asList("email", "public_profile"));
+         });
+
+         LoginManager.getInstance().registerCallback(mCallbackManager,
+                 new FacebookCallback<LoginResult>() {
+                     @Override
+                     public void onSuccess(LoginResult loginResult) {
+                         handleFacebookAccessToken(loginResult.getAccessToken());
+                     }
+
+                     @Override
+                     public void onCancel() {
+
+                     }
+
+                     @Override
+                     public void onError(@NonNull FacebookException e) {
+                         Toast.makeText(Sign_in.this, "Facebook Error: " + e.getMessage(), Toast.LENGTH_SHORT).show();
+                     }
+                 });
+    }
+
+    private void handleFacebookAccessToken(AccessToken accessToken) {
+        AuthCredential credential = FacebookAuthProvider.getCredential(accessToken.getToken());
+        firebaseAuthWithCredential(credential);
+    }
+
+    private void firebaseAuthWithCredential(AuthCredential credential) {
+        mAuth.signInWithCredential(credential)
+                .addOnCompleteListener(this, task -> {
+                    if (task.isSuccessful()) {
+                        FirebaseUser user = mAuth.getCurrentUser();
+                        checkUserTypeAndRedirect(user.getUid());
+                    } else {
+                        Toast.makeText(Sign_in.this, "Auth Failed: " + task.getException().getMessage(), Toast.LENGTH_SHORT).show();
+                    }
+                });
+    }
+
+    @Override
+    protected  void onActivityResult(int requestCode, int resultCode, @Nullable Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+
+        mCallbackManager.onActivityResult(requestCode, resultCode, data);
+
+        if (requestCode == RC_SIGN_IN) {
+            Task<GoogleSignInAccount> task = GoogleSignIn.getSignedInAccountFromIntent(data);
+            try {
+                GoogleSignInAccount account = task.getResult(ApiException.class);
+                AuthCredential credential = GoogleAuthProvider.getCredential(account.getIdToken(), null);
+                firebaseAuthWithCredential(credential);
+            } catch (ApiException e) {
+                Toast.makeText(this, "Google Sign In Failed", Toast.LENGTH_SHORT).show();
+            }
+        }
+    }
+
+    private void SignInWithGoogle() {
+        Intent signInIntent = mGoogleSignInClient.getSignInIntent();
+        startActivityForResult(signInIntent, RC_SIGN_IN);
     }
 
     private void showForgetPasswordDialog() {
@@ -161,6 +278,11 @@ public class Sign_in extends AppCompatActivity {
                         String Type = documentSnapshot.getString("userType");
                         Toast.makeText(Sign_in.this, "Welcome back!", Toast.LENGTH_SHORT).show();
                         goToNextScreen(Type);
+                    } else {
+                        Intent goToUserType = new Intent(Sign_in.this, user_type.class);
+                        goToUserType.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK |Intent.FLAG_ACTIVITY_CLEAR_TASK);
+                        startActivity(goToUserType);
+                        finish();
                     }
                 })
                 .addOnFailureListener(e -> {

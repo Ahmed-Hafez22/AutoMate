@@ -5,12 +5,17 @@ import static androidx.core.content.ContextCompat.startActivity;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.graphics.Color;
 import android.os.Bundle;
 import android.text.Editable;
+import android.text.Spannable;
+import android.text.SpannableString;
 import android.text.TextUtils;
 import android.text.TextWatcher;
 import android.text.method.HideReturnsTransformationMethod;
 import android.text.method.PasswordTransformationMethod;
+import android.text.style.ForegroundColorSpan;
+import android.text.style.UnderlineSpan;
 import android.view.View;
 import android.widget.Button;
 import android.widget.CheckBox;
@@ -93,6 +98,16 @@ public class user_car_reg extends AppCompatActivity {
         });
 
         nextBtn.setOnClickListener(v -> attemptCarRegistration());
+
+        SpannableString privacyAndPolicy = new SpannableString("I Agree with Privacy and Policy");
+        int blueColor = Color.parseColor("#018EDE");
+
+        privacyAndPolicy.setSpan(new UnderlineSpan(), 13, 20, 0);
+        privacyAndPolicy.setSpan(new ForegroundColorSpan(blueColor), 13, 20, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE);
+
+        privacyAndPolicy.setSpan(new UnderlineSpan(), 25, 31, 0);
+        privacyAndPolicy.setSpan(new ForegroundColorSpan(blueColor), 25, 31, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE);
+        termsBox.setText(privacyAndPolicy);
     }
 
     private void setUpDynamicImageLoading() {

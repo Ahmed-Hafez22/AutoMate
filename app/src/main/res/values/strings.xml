@@ -8,4 +8,8 @@
     <string name="already">Already Have an account? Sign in</string>
     <string name="Forget"><u>Forget Password?</u></string>
     <string name="Do_not_have_an_account">Don\'t have an account? Sign Up</string>
+    <string name="default_web_client_id">380513826710-4o6aqlkb3lk5134pome5nh7uf8t9i72u.apps.googleusercontent.com</string>
+    <string name="facebook_client_token">32dbcae01b6b7089cd505d36ea422399</string>
+    <string name="facebook_app_id">1232098162134672</string>
+    <string name="fb_login_protocol_scheme">fb1232098162134672</string>
 </resources>

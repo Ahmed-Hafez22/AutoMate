@@ -6,12 +6,13 @@ import android.view.View;
 import android.widget.Button;
 import android.widget.ImageButton;
 import android.widget.Toast;
-
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
-
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.firestore.FirebaseFirestore;
+import java.util.HashMap;
+import java.util.Map;
+import com.google.firebase.firestore.SetOptions;
 
 public class user_type extends AppCompatActivity {
 
@@ -49,26 +50,30 @@ public class user_type extends AppCompatActivity {
     }
 
     private void saveUserType(String userType) {
+        final String finalType = (userType.contains("Engineer")) ? "Engineer" : "User";
+
         String userId = mAuth.getCurrentUser().getUid();
+        String email = mAuth.getCurrentUser().getEmail();
+
+        Map<String, Object> userMap = new HashMap<>();
+        userMap.put("userId", userId);
+        userMap.put("email", email);
+        userMap.put("userType", finalType);
 
         db.collection("users").document(userId)
-                .update("userType", userType)
+                .set(userMap, SetOptions.merge())
                 .addOnSuccessListener(aVoid -> {
-                    Toast.makeText(this, "Profile Updated!", Toast.LENGTH_SHORT).show();
-                    if (userType.matches("User"))
-                    {
+                    Toast.makeText(this, "Profile Created!", Toast.LENGTH_SHORT).show();
+
+                    if (finalType.equals("User")) {
                         goToCarReg();
-                    }
-                    else
-                    {
+                    } else {
                         goToEngineerPage();
                     }
-
                 })
                 .addOnFailureListener(e -> {
                     Toast.makeText(this, "Error: " + e.getMessage(), Toast.LENGTH_SHORT).show();
                 });
-
     }
 
     private void goToEngineerPage() {
