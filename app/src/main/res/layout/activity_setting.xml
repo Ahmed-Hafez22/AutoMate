@@ -22,8 +22,7 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintVertical_bias="0.018"
-        app:layout_constraintWidth_percent="0.3
-" />
+        app:layout_constraintWidth_percent="0.3" />
 
     <TextView
         android:id="@+id/settings_logo_name"
@@ -50,53 +49,6 @@
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/settings_logo_name" />
-
-    <View
-        android:id="@+id/view2"
-        android:layout_width="0dp"
-        android:layout_height="1dp"
-        android:layout_marginTop="24dp"
-        android:alpha="0.1"
-        android:background="#FFFFFF"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/profilePicture" />
-
-    <View
-        android:id="@+id/view3"
-        android:layout_width="0dp"
-        android:layout_height="1dp"
-        android:layout_marginTop="24dp"
-        android:alpha="0.1"
-        android:background="#FFFFFF"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintHorizontal_bias="0.0"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/myCarsIcon" />
-
-    <View
-        android:id="@+id/view4"
-        android:layout_width="0dp"
-        android:layout_height="1dp"
-        android:layout_marginTop="24dp"
-        android:alpha="0.1"
-        android:background="#FFFFFF"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintHorizontal_bias="0.0"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/bellBtn" />
-
-    <View
-        android:id="@+id/view5"
-        android:layout_width="0dp"
-        android:layout_height="1dp"
-        android:layout_marginTop="24dp"
-        android:alpha="0.1"
-        android:background="#FFFFFF"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintHorizontal_bias="1.0"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/logoutBtn" />
 
     <ImageView
         android:id="@+id/profilePicture"
@@ -165,6 +117,17 @@
         app:layout_constraintTop_toTopOf="parent"
         app:tint="@color/white" />
 
+    <View
+        android:id="@+id/view2"
+        android:layout_width="0dp"
+        android:layout_height="1dp"
+        android:layout_marginTop="24dp"
+        android:alpha="0.1"
+        android:background="#FFFFFF"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/profilePicture" />
+
     <ImageView
         android:id="@+id/myCarsIcon"
         android:layout_width="24dp"
@@ -175,16 +138,15 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/view2" />
 
-
     <TextView
         android:id="@+id/myCarsRow"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_marginStart="20dp"
         android:gravity="center_vertical"
+        android:includeFontPadding="false"
         android:paddingVertical="8dp"
         android:text="My Cars"
-        android:includeFontPadding="false"
         android:textColor="@color/white"
         android:textSize="18sp"
         app:layout_constraintBottom_toBottomOf="@+id/myCarsIcon"
@@ -192,32 +154,83 @@
         app:layout_constraintStart_toEndOf="@+id/myCarsIcon"
         app:layout_constraintTop_toTopOf="@+id/myCarsIcon" />
 
-    <ImageView
-        android:id="@+id/bellBtn"
+    <View
+        android:id="@+id/view3"
         android:layout_width="0dp"
-        android:layout_height="33dp"
+        android:layout_height="1dp"
+        android:layout_marginTop="24dp"
+        android:alpha="0.1"
+        android:background="#FFFFFF"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintHorizontal_bias="0.0"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/myCarsIcon" />
+
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:id="@+id/notificationContainer"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
         android:layout_marginStart="20dp"
         android:layout_marginTop="24dp"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/view3"
-        app:srcCompat="@drawable/bell_icon" />
+        app:layout_constraintTop_toBottomOf="@+id/view3">
+
+        <ImageView
+            android:id="@+id/bellBtn"
+            android:layout_width="0dp"
+            android:layout_height="33dp"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:srcCompat="@drawable/bell_icon" />
+
+        <TextView
+            android:id="@+id/notificationBadge"
+            android:layout_width="18dp"
+            android:layout_height="18dp"
+            android:background="@drawable/bg_red_dot"
+            android:text="1"
+            android:textColor="#FFFFFF"
+            android:textSize="10sp"
+            android:gravity="center"
+            android:textStyle="bold"
+            android:visibility="gone"
+            android:elevation="10dp"
+            app:layout_constraintCircle="@+id/bellBtn"
+            app:layout_constraintCircleRadius="12dp"
+            app:layout_constraintCircleAngle="45"
+            tools:visibility="visible"
+            tools:ignore="MissingConstraints" />
+
+    </androidx.constraintlayout.widget.ConstraintLayout>
 
     <TextView
         android:id="@+id/notificationRow"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:layout_marginStart="25dp"
+        android:layout_marginStart="20dp"
         android:gravity="center_vertical"
-        android:paddingVertical="8dp"
         android:includeFontPadding="false"
-        android:text="Notification"
+        android:paddingVertical="8dp"
+        android:text="Notifications"
         android:textColor="@color/white"
         android:textSize="18sp"
-        app:layout_constraintBottom_toBottomOf="@+id/bellBtn"
+        app:layout_constraintBottom_toBottomOf="@+id/notificationContainer"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toEndOf="@+id/bellBtn"
-        app:layout_constraintTop_toTopOf="@+id/bellBtn" />
+        app:layout_constraintStart_toEndOf="@+id/notificationContainer"
+        app:layout_constraintTop_toTopOf="@+id/notificationContainer" />
 
+    <View
+        android:id="@+id/view4"
+        android:layout_width="0dp"
+        android:layout_height="1dp"
+        android:layout_marginTop="24dp"
+        android:alpha="0.1"
+        android:background="#FFFFFF"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintHorizontal_bias="0.0"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/notificationContainer" />
 
     <ImageView
         android:id="@+id/logoutBtn"
@@ -233,8 +246,8 @@
         android:id="@+id/logOutRow"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:paddingVertical="8dp"
         android:layout_marginStart="20dp"
+        android:paddingVertical="8dp"
         android:text="Log Out"
         android:textColor="@color/white"
         android:textSize="18sp"
@@ -242,5 +255,17 @@
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toEndOf="@+id/logoutBtn"
         app:layout_constraintTop_toTopOf="@+id/logoutBtn" />
+
+    <View
+        android:id="@+id/view5"
+        android:layout_width="0dp"
+        android:layout_height="1dp"
+        android:layout_marginTop="24dp"
+        android:alpha="0.1"
+        android:background="#FFFFFF"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintHorizontal_bias="1.0"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/logoutBtn" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

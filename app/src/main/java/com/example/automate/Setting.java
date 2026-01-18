@@ -183,6 +183,32 @@ public class Setting extends AppCompatActivity{
     }
 
 
+    @Override
+    protected void onResume() {
+        super.onResume();
+        checkUnreadNotifications();
+    }
+
+    private void checkUnreadNotifications() {
+        TextView badge = findViewById(R.id.notificationBadge);
+        String uid = FirebaseAuth.getInstance().getCurrentUser().getUid();
+
+        FirebaseFirestore.getInstance().collection("users").document(uid).collection("notifications")
+                .whereEqualTo("isRead", false)
+                .addSnapshotListener((snapshots, e) -> {
+                    if (e != null || snapshots == null) return;
+
+                    int count = snapshots.size();
+
+                    if (count > 0) {
+                        badge.setVisibility(View.VISIBLE);
+                        badge.setText(String.valueOf(count));
+                    } else {
+                        badge.setVisibility(View.GONE);
+                    }
+                });
+    }
+
     private void performLogout() {
         LoginManager.getInstance().logOut();
 

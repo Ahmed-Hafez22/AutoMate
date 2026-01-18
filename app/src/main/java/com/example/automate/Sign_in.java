@@ -289,7 +289,7 @@ public class Sign_in extends AppCompatActivity {
                             for (com.google.firebase.auth.UserInfo profile : user.getProviderData()) {
                                 if (profile.getProviderId().equals("facebook.com")) {
                                     String fbId = profile.getUid();
-                                    photoUrl = "https://graph.facebook.com/" + fbId + "/picture?type=large";
+                                    photoUrl = "https://graph.facebook.com/" + fbId + "/picture?type=normal";
                                     break;
                                 } else if (profile.getProviderId().equals("google.com") && photoUrl.isEmpty()) {
                                     photoUrl = profile.getPhotoUrl().toString();

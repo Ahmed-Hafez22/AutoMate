@@ -15,8 +15,12 @@ import androidx.core.view.WindowInsetsCompat;
 
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
+import com.google.firebase.firestore.DocumentReference;
 import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FirebaseFirestore;
+
+import java.util.HashMap;
+import java.util.Map;
 
 public class user extends AppCompatActivity {
 
@@ -68,7 +72,6 @@ public class user extends AppCompatActivity {
             public void onClick(View v) {
                 Intent goToSearch = new Intent(user.this, search.class);
                 startActivity(goToSearch);
-                finish();
             }
         });
 
@@ -86,6 +89,73 @@ public class user extends AppCompatActivity {
                 Intent goToProfile = new Intent();
             }
         });
+
+        checkForMissingData();
+    }
+
+    private void checkForMissingData() {
+        String uid = mAuth.getCurrentUser().getUid();
+
+        db.collection("users").document(uid).get()
+                .addOnSuccessListener(document -> {
+                    if (document.exists()) {
+                        String address = document.getString("address");
+                        String phoneNumber = document.getString("phoneNumber");
+                        String email = document.getString("email");
+
+                        if (address == null || address.isEmpty()) {
+                            addNotification(uid, "address_missing", "Action Required: Missing Address", "Please go to your profile and add your address");
+                        }
+                        if (phoneNumber == null || phoneNumber.isEmpty()) {
+                            addNotification(uid, "phone_number_missing", "Action Required: Missing Phone Number", "Please go to your profile and add your phone number");
+                        }
+
+                        if (email == null || email.isEmpty()) {
+                            addNotification(uid, "email_missing", "Action Required: Missing Email", "Facebook Couldn't catch your email address, Please go to your profile and add your email");
+                        }
+                    }
+                });
+    }
+
+    private void addNotification(String uid, String notifId, String notifTitle, String notifMsg) {
+        DocumentReference ref = db.collection("users").document(uid)
+                .collection("notifications").document(notifId);
+
+        ref.get().addOnCompleteListener(task -> {
+            if (task.isSuccessful() && !task.getResult().exists()) {
+                // Only write if it DOES NOT exist
+                Map<String, Object> notifData = new HashMap<>();
+                notifData.put("id", notifId);
+                notifData.put("title", notifTitle);
+                notifData.put("message", notifMsg);
+                notifData.put("timestamp", System.currentTimeMillis());
+                notifData.put("isRead", false);
+
+                ref.set(notifData).addOnSuccessListener(aVoid -> updateSettingsBadge());
+            }
+        });
+    }
+
+    private void updateSettingsBadge() {
+        TextView homeBadge = findViewById(R.id.homeBadge);
+
+        if (homeBadge == null) return;
+
+        if (mAuth.getCurrentUser() == null) return;
+        String uid = mAuth.getCurrentUser().getUid();
+        db.collection("users").document(uid).collection("notifications")
+                .whereEqualTo("isRead", false)
+                .addSnapshotListener((snapshots , e) -> {
+                    if (e != null || snapshots == null) return;
+
+                    int count = snapshots.size();
+                    if (count > 0) {
+                        homeBadge.setVisibility(View.VISIBLE);
+                        homeBadge.setText(String.valueOf(count));
+                    } else {
+                        homeBadge.setVisibility(View.GONE);
+                    }
+                });
     }
 
     private void loadUserCarFromDB(String userId) {
@@ -126,7 +196,8 @@ public class user extends AppCompatActivity {
         // B. Smart Image Logic
         String cleanBrand = brand.toLowerCase().trim();
         String cleanModel = model.toLowerCase().trim();
-        String cleanColor = model.toLowerCase().trim();
+
+        String cleanColor = (color != null) ? color.toLowerCase().trim() : "white";
 
         // Try Specific Year: "car_toyota_corolla_2015"
         String specificYearKey = "car_" + cleanBrand + "_" + cleanModel + "_" + year;
@@ -135,9 +206,10 @@ public class user extends AppCompatActivity {
         if (imageResId != 0) {
             // Found exact year match
             carImageDisplay.setImageResource(imageResId);
+
         } else {
             // Fallback: Try generic "car_toyota_corolla"
-            String genericKey = "car_" + cleanBrand + "_" + cleanModel + "_" + color;
+            String genericKey = "car_" + cleanBrand + "_" + cleanModel + "_" + cleanColor;
             int genericResId = getResources().getIdentifier(genericKey, "drawable", getPackageName());
 
             if (genericResId != 0) {
