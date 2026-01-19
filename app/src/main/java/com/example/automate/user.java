@@ -86,7 +86,8 @@ public class user extends AppCompatActivity {
         findViewById(R.id.btn_profile).setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                Intent goToProfile = new Intent();
+                Intent goToProfile = new Intent(user.this, userProfile.class);
+                startActivity(goToProfile);
             }
         });
 
@@ -102,6 +103,8 @@ public class user extends AppCompatActivity {
                         String address = document.getString("address");
                         String phoneNumber = document.getString("phoneNumber");
                         String email = document.getString("email");
+                        String birthDate = document.getString("birthDate");
+                        String gender = document.getString("gender");
 
                         if (address == null || address.isEmpty()) {
                             addNotification(uid, "address_missing", "Action Required: Missing Address", "Please go to your profile and add your address");
@@ -112,6 +115,13 @@ public class user extends AppCompatActivity {
 
                         if (email == null || email.isEmpty()) {
                             addNotification(uid, "email_missing", "Action Required: Missing Email", "Facebook Couldn't catch your email address, Please go to your profile and add your email");
+                        }
+
+                        if (birthDate == null || birthDate.isEmpty()) {
+                            addNotification(uid, "birthDate_missing", "Action Required: Missing BirthDate", "Please go to your profile and add your birthDate");
+                        }
+                        if (gender == null || gender.isEmpty() || gender.equals("Select Gender")) {
+                            addNotification(uid, "gender_missing", "Action Required: Missing Gender", "Please go to your profile and choose your Gender");
                         }
                     }
                 });

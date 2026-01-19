@@ -146,6 +146,16 @@ public class Setting extends AppCompatActivity{
             showImagePictureOptions();
         });
 
+        userNameField.setOnClickListener(v -> {
+            Intent goToProfile = new Intent(Setting.this, userProfile.class);
+            startActivity(goToProfile);
+        });
+
+        phoneNumberField.setOnClickListener(v -> {
+            Intent goToProfile = new Intent(Setting.this, userProfile.class);
+            startActivity(goToProfile);
+        });
+
         myCars.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -175,6 +185,14 @@ public class Setting extends AppCompatActivity{
             public void onClick(View v) {
                 Intent goToNotification = new Intent(Setting.this, Notification.class);
                 startActivity(goToNotification);
+            }
+        });
+
+        findViewById(R.id.profileArrow).setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                Intent goToUserProfile = new Intent(Setting.this, userProfile.class);
+                startActivity(goToUserProfile);
             }
         });
 
