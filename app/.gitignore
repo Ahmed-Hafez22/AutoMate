@@ -1,5 +1,5 @@
 /build
-
+*.apk
 google-services.json
 
 local.properties

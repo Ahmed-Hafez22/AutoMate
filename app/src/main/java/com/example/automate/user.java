@@ -3,6 +3,7 @@ package com.example.automate;
 import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
+import android.widget.ImageButton;
 import android.widget.ImageView;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -27,7 +28,7 @@ public class user extends AppCompatActivity {
     // 1. Setup Firebase variables
     FirebaseAuth mAuth;
     FirebaseFirestore db;
-
+    ImageButton homeBtn, shoppingBtn, searchBtn, chatBtn, profileBtn, chatBotBtn, moreBtn;
     TextView carNameText;
     ImageView carImageDisplay;
 
@@ -45,6 +46,13 @@ public class user extends AppCompatActivity {
         // Initialize UI Elements
         carNameText = findViewById(R.id.car_name);
         carImageDisplay = findViewById(R.id.car_image);
+        homeBtn = findViewById(R.id.btn_Home);
+        shoppingBtn = findViewById(R.id.btn_Shopping);
+        searchBtn = findViewById(R.id.btn_Search);
+        chatBtn = findViewById(R.id.btn_chat);
+        profileBtn = findViewById(R.id.btn_profile);
+        chatBotBtn = findViewById(R.id.btn_ChatAi);
+        moreBtn = findViewById(R.id.btn_More);
 
         // Initialize Firebase
         mAuth = FirebaseAuth.getInstance();
@@ -56,42 +64,36 @@ public class user extends AppCompatActivity {
             loadUserCarFromDB(currentUser.getUid());
         }
 
-        findViewById(R.id.btn_ChatAi).setOnClickListener(v -> {
-            Intent goToChatAi = new Intent(user.this, ChatBotActivity.class);
-            startActivity(goToChatAi);
+        updateNavigationState(homeBtn);
+
+        shoppingBtn.setOnClickListener(v -> {
+            updateNavigationState(shoppingBtn);
+            Intent goToShopping = new Intent(user.this, shopping.class);
+            startActivity(goToShopping);
         });
-
-        findViewById(R.id.btn_Shopping).setOnClickListener(v ->  {
-                Intent goToShopping = new Intent(user.this, shopping.class);
-                startActivity(goToShopping);
+        moreBtn.setOnClickListener(v -> {
+            Intent goToSettings = new Intent(user.this, Setting.class);
+            startActivity(goToSettings);
         });
-
-
-        findViewById(R.id.btn_Search).setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                Intent goToSearch = new Intent(user.this, search.class);
-                startActivity(goToSearch);
-            }
+        chatBotBtn.setOnClickListener(v -> {
+            Intent goToAIBot = new Intent(user.this, ChatBotActivity.class);
+            startActivity(goToAIBot);
         });
-
-        findViewById(R.id.btn_More).setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                Intent goToSetting = new Intent(user.this, Setting.class);
-                startActivity(goToSetting);
-            }
-        });
-
-        findViewById(R.id.btn_profile).setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                Intent goToProfile = new Intent(user.this, userProfile.class);
-                startActivity(goToProfile);
-            }
+        profileBtn.setOnClickListener(v -> {
+            Intent goToProfile = new Intent(user.this, userProfile.class);
+            startActivity(goToProfile);
         });
 
         checkForMissingData();
+    }
+
+    private void updateNavigationState(ImageButton btnName) {
+        homeBtn.setSelected(false);
+        shoppingBtn.setSelected(false);
+        chatBtn.setSelected(false);
+        searchBtn.setSelected(false);
+
+        btnName.setSelected(true);
     }
 
     private void checkForMissingData() {

@@ -183,8 +183,6 @@ public class ChatBotActivity extends AppCompatActivity {
         backBtn.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                Intent returnToUserPage = new Intent(ChatBotActivity.this, user.class);
-                startActivity(returnToUserPage);
                 finish();
             }
         });
