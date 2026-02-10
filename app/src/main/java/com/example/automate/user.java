@@ -70,6 +70,7 @@ public class user extends AppCompatActivity {
             updateNavigationState(shoppingBtn);
             Intent goToShopping = new Intent(user.this, shopping.class);
             startActivity(goToShopping);
+            finish();
         });
         moreBtn.setOnClickListener(v -> {
             Intent goToSettings = new Intent(user.this, Setting.class);

@@ -35,6 +35,7 @@ import java.util.Arrays;
 import java.util.Calendar;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.regex.Pattern;
 
 public class Sign_Up extends AppCompatActivity {
 
@@ -48,6 +49,18 @@ public class Sign_Up extends AppCompatActivity {
     TextView signIn;
 
     private Calendar selectedBirthDate;
+
+    // Defined Regex for Complex Password
+    // ^                 # start-of-string
+    // (?=.*[0-9])       # a digit must occur at least once
+    // (?=.*[a-z])       # a lower case letter must occur at least once
+    // (?=.*[A-Z])       # an upper case letter must occur at least once
+    // (?=.*[@#$%^&+=!_]) # a special character must occur at least once
+    // (?=\\S+$)         # no whitespace allowed in the entire string
+    // .{8,}             # anything, at least eight places though
+    // $                 # end-of-string
+    private static final Pattern PASSWORD_PATTERN =
+            Pattern.compile("^(?=.*[0-9])(?=.*[a-z])(?=.*[A-Z])(?=.*[@#*$%^&+=!_])(?=\\S+$).{8,}$");
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -148,7 +161,7 @@ public class Sign_Up extends AppCompatActivity {
 
         privacyAndPolicy.setSpan(new UnderlineSpan(), 13, 20, 0);
         privacyAndPolicy.setSpan(new ForegroundColorSpan(blueColor), 13, 20, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE);
-        
+
         privacyAndPolicy.setSpan(new UnderlineSpan(), 25, 31, 0);
         privacyAndPolicy.setSpan(new ForegroundColorSpan(blueColor), 25, 31, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE);
 
@@ -166,7 +179,7 @@ public class Sign_Up extends AppCompatActivity {
         int day = calendar.get(Calendar.DAY_OF_MONTH);
 
         DatePickerDialog datePickerDialog = new DatePickerDialog(
-            Sign_Up.this, (view, year1, month1, dayOfTheMonth) -> {
+                Sign_Up.this, (view, year1, month1, dayOfTheMonth) -> {
 
             selectedBirthDate = Calendar.getInstance();
             selectedBirthDate.set(year1, month1, dayOfTheMonth);
@@ -232,16 +245,21 @@ public class Sign_Up extends AppCompatActivity {
             confirmPasswordField.setError("Re-enter your password please");
             return;
         }
-        if (password.length() < 8)
+
+        // --- UPDATED COMPLEX PASSWORD CHECK ---
+        if (!PASSWORD_PATTERN.matcher(password).matches())
         {
-            passwordField.setError("Password is at least 8 characters");
+            passwordField.setError("Password too weak. Must be 8+ chars, include Upper, Lower, Number & Special Char.");
             return;
         }
-        if (!password.matches(confirmPassword))
+
+        // --- FIXED BUG: Changed .matches() (regex) to .equals() (string comparison) ---
+        if (!password.equals(confirmPassword))
         {
             confirmPasswordField.setError("Passwords don't match");
             return;
         }
+
         if (!termsBox.isChecked())
         {
             Toast.makeText(this, "Please accept the terms", Toast.LENGTH_SHORT).show();
@@ -260,6 +278,12 @@ public class Sign_Up extends AppCompatActivity {
 
         Calendar eighteenYearsAgo = Calendar.getInstance();
         eighteenYearsAgo.add(Calendar.YEAR, -18);
+
+        // Check if selectedBirthDate is null before using it
+        if (selectedBirthDate == null) {
+            birthDateField.setError("Please select a date");
+            return;
+        }
 
         if (selectedBirthDate.after(eighteenYearsAgo)) {
             birthDateField.setError("You should be older than 18 years to sign up");
