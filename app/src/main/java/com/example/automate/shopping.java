@@ -180,39 +180,48 @@ public class shopping extends AppCompatActivity {
     private void updateProductCard(Product product) {
         TextView nameView = null;
         ImageView imageView = null;
+        View cardView = null;
 
         switch (product.getName()) {
             case "Front Grille":
                 nameView = findViewById(R.id.txtGrille);
                 imageView = findViewById(R.id.imgGrille);
+                cardView = (View) nameView.getParent().getParent();
                 break;
             case "Multimedia Screen":
                 nameView = findViewById(R.id.txtScreen);
                 imageView = findViewById(R.id.imgScreen);
+                cardView = (View) nameView.getParent().getParent();
                 break;
             case "Tail Lights":
                 nameView = findViewById(R.id.txtTail);
                 imageView = findViewById(R.id.imgTail);
+                cardView = (View) nameView.getParent().getParent();
                 break;
             case "Head Lights":
                 nameView = findViewById(R.id.txtHead);
                 imageView = findViewById(R.id.imgHead);
+                cardView = (View) nameView.getParent().getParent();
                 break;
             case "Side Mirror":
                 nameView = findViewById(R.id.txtSideMirror);
                 imageView = findViewById(R.id.imgSideMirror);
+                cardView = (View) nameView.getParent().getParent();
                 break;
             case "Rear View Mirror":
                 nameView = findViewById(R.id.txtRearMirror);
                 imageView = findViewById(R.id.imgRearMirror);
+                cardView = (View) nameView.getParent().getParent();
                 break;
             case "Windshield Wipers":
                 nameView = findViewById(R.id.txtWipers);
                 imageView = findViewById(R.id.imgWipers);
+                cardView = (View) nameView.getParent().getParent();
                 break;
             case "Power Switch Master":
                 nameView = findViewById(R.id.txtPowerSwitch);
                 imageView = findViewById(R.id.imgPowerSwitch);
+                cardView = (View) nameView.getParent().getParent();
                 break;
         }
 
@@ -231,17 +240,23 @@ public class shopping extends AppCompatActivity {
                     if (base64String.contains(",")) {
                         base64String = base64String.substring(base64String.indexOf(",") + 1);
                     }
-
                     byte[] decodedString = android.util.Base64.decode(base64String, android.util.Base64.DEFAULT);
                     android.graphics.Bitmap decodedByte = android.graphics.BitmapFactory.decodeByteArray(decodedString, 0, decodedString.length);
-
                     imageView.setImageBitmap(decodedByte);
                 } catch (Exception e) {
                     e.printStackTrace();
-                    System.out.println("DEBUG: Image decode failed for " + product.getName());
                 }
-            } else {
-                System.out.println("DEBUG: No Base64 string found for " + product.getName() + ". Check Firestore field name is 'imageBase64'");
+            }
+
+            if (cardView != null) {
+                cardView.setOnClickListener(v -> {
+                    Intent intent = new Intent(shopping.this, partDetails.class);
+                    intent.putExtra("name", product.getName());
+                    intent.putExtra("price", product.getPrice());
+                    intent.putExtra("stock", product.getStock());
+                    intent.putExtra("image", product.getImageBase64());
+                    startActivity(intent);
+                });
             }
         }
     }
