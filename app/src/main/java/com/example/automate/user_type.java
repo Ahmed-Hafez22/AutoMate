@@ -52,7 +52,10 @@ public class user_type extends AppCompatActivity {
         });
         
 
-        engButton.setOnClickListener(v -> Toast.makeText(this, "Coming Soon", Toast.LENGTH_SHORT).show());
+        engButton.setOnClickListener(v -> {
+            engButton.setText("Coming Soon");
+            Toast.makeText(this, "Coming Soon", Toast.LENGTH_SHORT).show();
+        });
         userBtn.setOnClickListener(v -> saveUserType("User"));
     }
 

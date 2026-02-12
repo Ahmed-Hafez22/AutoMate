@@ -209,6 +209,15 @@ public class Setting extends AppCompatActivity{
             Intent goToChangePassword = new Intent(Setting.this, ChangePassword.class);
             startActivity(goToChangePassword);
         });
+
+        findViewById(R.id.myCarsRow).setOnClickListener(view -> {
+            Intent goToMyCars = new Intent(Setting.this, userCars.class);
+            startActivity(goToMyCars);
+        });
+        findViewById(R.id.myCarsIcon).setOnClickListener(view -> {
+            Intent goToMyCars = new Intent(Setting.this, userCars.class);
+            startActivity(goToMyCars);
+        });
     }
 
 

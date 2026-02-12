@@ -1,6 +1,8 @@
 package com.example.automate;
 
+import android.content.Context;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.ImageButton;
@@ -25,7 +27,6 @@ import java.util.Map;
 
 public class user extends AppCompatActivity {
 
-    // 1. Setup Firebase variables
     FirebaseAuth mAuth;
     FirebaseFirestore db;
     ImageButton homeBtn, shoppingBtn, searchBtn, chatBtn, profileBtn, chatBotBtn, moreBtn;
@@ -56,11 +57,6 @@ public class user extends AppCompatActivity {
         mAuth = FirebaseAuth.getInstance();
         db = FirebaseFirestore.getInstance();
 
-        FirebaseUser currentUser = mAuth.getCurrentUser();
-        if (currentUser != null) {
-            loadUserCarFromDB(currentUser.getUid());
-        }
-
         updateNavigationState(homeBtn);
 
         shoppingBtn.setOnClickListener(v -> {
@@ -82,10 +78,33 @@ public class user extends AppCompatActivity {
             startActivity(goToProfile);
         });
         chatBtn.setOnClickListener(view -> {
-            Toast.makeText(this, "Chat with engineers is coming soon", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, "Coming Soon", Toast.LENGTH_SHORT).show();
         });
 
         checkForMissingData();
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        loadSelectedCar();
+        updateSettingsBadge();
+    }
+
+    private void loadSelectedCar() {
+        SharedPreferences sharedPref = getSharedPreferences("UserCarData", Context.MODE_PRIVATE);
+        String savedBrand = sharedPref.getString("saved_car_brand", null);
+        String savedModel = sharedPref.getString("saved_car_model", null);
+        String savedYear = sharedPref.getString("saved_car_year", null);
+        String savedColor = sharedPref.getString("saved_car_color", null);
+
+        if (savedBrand != null && savedModel != null) {
+            updateCarUI(savedBrand, savedModel, savedYear, savedColor);
+        } else {
+            if (mAuth.getCurrentUser() != null) {
+                loadUserCarFromDB(mAuth.getCurrentUser().getUid());
+            }
+        }
     }
 
     private void updateNavigationState(ImageButton btnName) {
@@ -93,11 +112,11 @@ public class user extends AppCompatActivity {
         shoppingBtn.setSelected(false);
         chatBtn.setSelected(false);
         searchBtn.setSelected(false);
-
         btnName.setSelected(true);
     }
 
     private void checkForMissingData() {
+        if (mAuth.getCurrentUser() == null) return;
         String uid = mAuth.getCurrentUser().getUid();
 
         db.collection("users").document(uid).get()
@@ -115,11 +134,9 @@ public class user extends AppCompatActivity {
                         if (phoneNumber == null || phoneNumber.isEmpty()) {
                             addNotification(uid, "phone_number_missing", "Action Required: Missing Phone Number", "Please go to your profile and add your phone number");
                         }
-
                         if (email == null || email.isEmpty()) {
                             addNotification(uid, "email_missing", "Action Required: Missing Email", "Facebook Couldn't catch your email address, Please go to your profile and add your email");
                         }
-
                         if (birthDate == null || birthDate.isEmpty()) {
                             addNotification(uid, "birthDate_missing", "Action Required: Missing BirthDate", "Please go to your profile and add your birthDate");
                         }
@@ -150,16 +167,13 @@ public class user extends AppCompatActivity {
 
     private void updateSettingsBadge() {
         TextView homeBadge = findViewById(R.id.homeBadge);
+        if (homeBadge == null || mAuth.getCurrentUser() == null) return;
 
-        if (homeBadge == null) return;
-
-        if (mAuth.getCurrentUser() == null) return;
         String uid = mAuth.getCurrentUser().getUid();
         db.collection("users").document(uid).collection("notifications")
                 .whereEqualTo("isRead", false)
-                .addSnapshotListener((snapshots , e) -> {
+                .addSnapshotListener((snapshots, e) -> {
                     if (e != null || snapshots == null) return;
-
                     int count = snapshots.size();
                     if (count > 0) {
                         homeBadge.setVisibility(View.VISIBLE);
@@ -183,6 +197,14 @@ public class user extends AppCompatActivity {
                         String year = document.getString("year");
                         String color = document.getString("color");
 
+                        SharedPreferences sharedPref = getSharedPreferences("UserCarData", Context.MODE_PRIVATE);
+                        SharedPreferences.Editor editor = sharedPref.edit();
+                        editor.putString("saved_car_brand", brand);
+                        editor.putString("saved_car_model", model);
+                        editor.putString("saved_car_year", year);
+                        editor.putString("saved_car_color", color);
+                        editor.apply();
+
                         updateCarUI(brand, model, year, color);
                     } else {
                         carNameText.setText("No Car Registered");
@@ -201,7 +223,6 @@ public class user extends AppCompatActivity {
 
         String cleanBrand = brand.toLowerCase().trim();
         String cleanModel = model.toLowerCase().trim();
-
         String cleanColor = (color != null) ? color.toLowerCase().trim() : "white";
 
         String specificYearKey = "car_" + cleanBrand + "_" + cleanModel + "_" + year;
@@ -209,7 +230,6 @@ public class user extends AppCompatActivity {
 
         if (imageResId != 0) {
             carImageDisplay.setImageResource(imageResId);
-
         } else {
             String genericKey = "car_" + cleanBrand + "_" + cleanModel + "_" + cleanColor;
             int genericResId = getResources().getIdentifier(genericKey, "drawable", getPackageName());
