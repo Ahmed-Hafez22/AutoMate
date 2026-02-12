@@ -47,7 +47,11 @@ public class shopping extends AppCompatActivity {
 
         setUpNavigation();
         backBtn = findViewById(R.id.backBtn);
-        backBtn.setOnClickListener(v -> finish());
+        backBtn.setOnClickListener(v -> {
+            Intent goToHomePage = new Intent(shopping.this, user.class);
+            startActivity(goToHomePage);
+            finish();
+        });
 
         if (mAuth.getCurrentUser() == null) {
             Toast.makeText(this, "Please log in to see your car parts", Toast.LENGTH_SHORT).show();

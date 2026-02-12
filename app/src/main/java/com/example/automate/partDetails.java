@@ -1,5 +1,6 @@
 package com.example.automate;
 
+import android.content.Intent;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.os.Bundle;
@@ -18,13 +19,14 @@ import androidx.appcompat.widget.Toolbar;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
+
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.firestore.FirebaseFirestore;
-import java.util.HashMap;
-import java.util.Map;
-
 import com.google.android.material.bottomsheet.BottomSheetBehavior;
 import com.google.android.material.button.MaterialButton;
+
+import java.util.HashMap;
+import java.util.Map;
 
 public class partDetails extends AppCompatActivity {
 
@@ -35,10 +37,10 @@ public class partDetails extends AppCompatActivity {
     private BottomSheetBehavior<LinearLayout> bottomSheetBehavior;
     private ImageButton cartButton;
 
-    private String name, price, description, imageBase64;
+    private String name, price, imageBase64;
     private int stock;
     private FirebaseFirestore db;
-    private  FirebaseAuth mAuth;
+    private FirebaseAuth mAuth;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -46,14 +48,16 @@ public class partDetails extends AppCompatActivity {
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_part_details);
 
+        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
+            Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
+            v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
+            return insets;
+        });
+
         initViews();
-
         getIncomingIntent();
-
         setupBottomSheet();
-
         setupListener();
-
         getCartCount();
     }
 
@@ -67,10 +71,10 @@ public class partDetails extends AppCompatActivity {
         bottomSheet = findViewById(R.id.bottomSheet);
         cartButton = findViewById(R.id.cartButton);
         cartBadgeTv = findViewById(R.id.cartBadge);
+
         db = FirebaseFirestore.getInstance();
         mAuth = FirebaseAuth.getInstance();
 
-        // Fix for toolbar title display
         Toolbar toolbar = findViewById(R.id.toolbar);
         setSupportActionBar(toolbar);
         if (getSupportActionBar() != null) {
@@ -95,24 +99,27 @@ public class partDetails extends AppCompatActivity {
                 decodeAndSetImage(imageBase64);
             }
         }
-
     }
 
     private void setupBottomSheet() {
         bottomSheetBehavior = BottomSheetBehavior.from(bottomSheet);
 
-        bottomSheetBehavior.setPeekHeight(200);
+        bottomSheetBehavior.setState(BottomSheetBehavior.STATE_EXPANDED);
+
+        bottomSheetBehavior.setSkipCollapsed(true);
+
+        bottomSheetBehavior.setHideable(false);
 
         bottomSheetBehavior.addBottomSheetCallback(new BottomSheetBehavior.BottomSheetCallback() {
             @Override
             public void onStateChanged(@NonNull View bottomSheet, int newSheet) {
-
+                if (newSheet == BottomSheetBehavior.STATE_COLLAPSED) {
+                    bottomSheetBehavior.setState(BottomSheetBehavior.STATE_EXPANDED);
+                }
             }
 
             @Override
-            public void onSlide(@NonNull View bottomSheet, float slideOffset) {
-
-            }
+            public void onSlide(@NonNull View bottomSheet, float slideOffset) {}
         });
     }
 
@@ -124,10 +131,17 @@ public class partDetails extends AppCompatActivity {
                 if (mAuth.getCurrentUser() != null) {
                     String userId = mAuth.getCurrentUser().getUid();
 
+                    double priceValue = 0.0;
+                    try {
+                        String cleanPrice = price.replaceAll("[^0-9.]", "");
+                        priceValue = Double.parseDouble(cleanPrice);
+                    } catch (Exception e) {
+                        e.printStackTrace();
+                    }
 
                     Map<String, Object> cartItem = new HashMap<>();
                     cartItem.put("name", name);
-                    cartItem.put("price", price);
+                    cartItem.put("price", priceValue);
                     cartItem.put("imageBase64", imageBase64);
                     cartItem.put("quantity", 1);
 
@@ -135,10 +149,10 @@ public class partDetails extends AppCompatActivity {
                             .document(name)
                             .set(cartItem)
                             .addOnSuccessListener(aVoid -> {
-                                Toast.makeText(this, name + " got added successfully", Toast.LENGTH_SHORT).show();
+                                Toast.makeText(this, name + " added successfully", Toast.LENGTH_SHORT).show();
                                 updateCartBadgeRealTime();
                             }).addOnFailureListener(e -> {
-                                Toast.makeText(this, "Failed to add " + name + " to the cart", Toast.LENGTH_SHORT).show();
+                                Toast.makeText(this, "Failed to add to cart", Toast.LENGTH_SHORT).show();
                             });
                 } else {
                     Toast.makeText(this, "Please login first", Toast.LENGTH_SHORT).show();
@@ -149,6 +163,11 @@ public class partDetails extends AppCompatActivity {
         });
 
         bottomSheetBehavior.setDraggable(true);
+
+        cartButton.setOnClickListener(view -> {
+            Intent goToShoppingCart = new Intent(partDetails.this, ShoppingCart.class);
+            startActivity(goToShoppingCart);
+        });
     }
 
     private void updateCartBadgeRealTime() {
@@ -182,7 +201,7 @@ public class partDetails extends AppCompatActivity {
             if (base64String.contains(",")) {
                 base64String = base64String.substring(base64String.indexOf(",") + 1);
             }
-            byte [] decodedString = Base64.decode(base64String,Base64.DEFAULT);
+            byte[] decodedString = Base64.decode(base64String, Base64.DEFAULT);
             Bitmap decodedByte = BitmapFactory.decodeByteArray(decodedString, 0, decodedString.length);
             productImage.setImageBitmap(decodedByte);
         } catch (Exception e) {
@@ -193,38 +212,30 @@ public class partDetails extends AppCompatActivity {
 
     private String getGeneralDescription(String partName) {
         if (partName == null) return "No description available.";
-
-        // Normalize name for checking
         String lowerName = partName.toLowerCase();
 
         if (lowerName.contains("tail") || lowerName.contains("light")) {
-            return "• Tail lights are safety lighting devices mounted at the back of the vehicle to ensure visibility to other road users.\n\n" +
-                    "• They illuminate when the headlights are on and signal braking, reversing, and turning intentions.\n\n" +
-                    "• Their design enhances safety, communication, and compliance with road regulations.";
-        }
-        else if (lowerName.contains("screen") || lowerName.contains("multimedia")) {
-            return "• This OEM dashboard fascia is designed to securely house the vehicle's original multimedia screen or control unit.\n\n" +
-                    "• It ensures precise alignment and maintains the factory-integrated appearance of the interior.\n\n" +
-                    "• Additionally, it provides durable structural support, matching the car's original design.";
-        }
-        else if (lowerName.contains("head") && lowerName.contains("light")) {
+            return "• Tail lights are safety lighting devices mounted at the back of the vehicle.\n\n" +
+                    "• They illuminate when the headlights are on and signal braking, reversing, and turning.\n\n" +
+                    "• Their design enhances safety and compliance with road regulations.";
+        } else if (lowerName.contains("screen") || lowerName.contains("multimedia")) {
+            return "• This OEM dashboard fascia is designed to securely house the vehicle's multimedia screen.\n\n" +
+                    "• It ensures precise alignment and maintains the factory-integrated appearance.\n\n" +
+                    "• Provides durable structural support matching the car's original design.";
+        } else if (lowerName.contains("head") && lowerName.contains("light")) {
             return "• Headlights light up the road ahead and make sure your car is visible to others.\n\n" +
                     "• They play a key role in safe driving, especially at night or in foggy weather.\n\n" +
                     "• Today's headlights combine strong lighting performance with stylish looks.";
-        }
-        else if (lowerName.contains("mirror") && lowerName.contains("side")) {
+        } else if (lowerName.contains("mirror") && lowerName.contains("side")) {
             return "• The side mirror glass provides a clear rear and side view to enhance driving safety.\n\n" +
-                    "• It is designed to fit securely within the mirror housing and offer reliable visibility in various conditions.";
-        }
-        else if (lowerName.contains("wiper")) {
+                    "• Designed to fit securely within the mirror housing and offer reliable visibility.";
+        } else if (lowerName.contains("wiper")) {
             return "• The windshield wiper is a vital component that ensures clear visibility while driving.\n\n" +
-                    "• It works by removing rain, dust, and debris from the windshield using a rubber blade that moves back and forth.";
-        }
-        else if (lowerName.contains("grille")) {
-            return "• The front grille allows airflow to the engine compartment, helping to cool the radiator and engine.\n\n" +
-                    "• It also protects the engine from road debris while defining the vehicle's aesthetic identity.";
-        }
-        else {
+                    "• Removes rain, dust, and debris using a rubber blade that moves back and forth.";
+        } else if (lowerName.contains("grille")) {
+            return "• The front grille allows airflow to the engine compartment, cooling the radiator.\n\n" +
+                    "• Protects the engine from road debris while defining the vehicle's aesthetic.";
+        } else {
             return "• This is a genuine high-quality replacement part designed to fit your specific vehicle model.\n\n" +
                     "• Ensure compatibility before purchase.\n\n" +
                     "• Includes standard warranty and support.";
