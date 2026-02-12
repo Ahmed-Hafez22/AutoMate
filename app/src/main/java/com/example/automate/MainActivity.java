@@ -4,6 +4,7 @@ import android.content.Intent;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
@@ -13,6 +14,8 @@ import androidx.core.view.WindowInsetsCompat;
 
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
+import com.google.firebase.firestore.DocumentSnapshot;
+import com.google.firebase.firestore.FirebaseFirestore;
 
 public class MainActivity extends AppCompatActivity {
 
@@ -25,17 +28,7 @@ public class MainActivity extends AppCompatActivity {
         new Handler(Looper.getMainLooper()).postDelayed(new Runnable() {
             @Override
             public void run() {
-                FirebaseUser currentUser = FirebaseAuth.getInstance().getCurrentUser();
-
-                if (currentUser != null) {
-                    Intent intent = new Intent(MainActivity.this, user.class);
-                    startActivity(intent);
-                } else {
-                    Intent intent = new Intent(MainActivity.this, welcome.class);
-                    startActivity(intent);
-                }
-
-                finish();
+                checkUserAndRedirect();
             }
         }, 1500);
 
@@ -44,5 +37,43 @@ public class MainActivity extends AppCompatActivity {
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
             return insets;
         });
+    }
+
+    private void checkUserAndRedirect() {
+        FirebaseAuth mAuth = FirebaseAuth.getInstance();
+        FirebaseUser currentUser = mAuth.getCurrentUser();
+
+        if (currentUser != null) {
+            FirebaseFirestore db = FirebaseFirestore.getInstance();
+
+            db.collection("users").document(currentUser.getUid())
+                    .get()
+                    .addOnSuccessListener(documentSnapshot -> {
+                        if (documentSnapshot.exists()) {
+                            Intent intent = new Intent(MainActivity.this, user.class);
+                            startActivity(intent);
+                            finish();
+                        } else {
+
+                            mAuth.signOut();
+                            Toast.makeText(MainActivity.this, "Incomplete signup detected. Please login again.", Toast.LENGTH_LONG).show();
+
+                            Intent intent = new Intent(MainActivity.this, welcome.class);
+                            startActivity(intent);
+                            finish();
+                        }
+                    })
+                    .addOnFailureListener(e -> {
+                        mAuth.signOut();
+                        Intent intent = new Intent(MainActivity.this, welcome.class);
+                        startActivity(intent);
+                        finish();
+                    });
+
+        } else {
+            Intent intent = new Intent(MainActivity.this, welcome.class);
+            startActivity(intent);
+            finish();
+        }
     }
 }

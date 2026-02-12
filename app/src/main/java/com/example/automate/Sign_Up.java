@@ -49,16 +49,6 @@ public class Sign_Up extends AppCompatActivity {
     TextView signIn;
 
     private Calendar selectedBirthDate;
-
-    // Defined Regex for Complex Password
-    // ^                 # start-of-string
-    // (?=.*[0-9])       # a digit must occur at least once
-    // (?=.*[a-z])       # a lower case letter must occur at least once
-    // (?=.*[A-Z])       # an upper case letter must occur at least once
-    // (?=.*[@#$%^&+=!_]) # a special character must occur at least once
-    // (?=\\S+$)         # no whitespace allowed in the entire string
-    // .{8,}             # anything, at least eight places though
-    // $                 # end-of-string
     private static final Pattern PASSWORD_PATTERN =
             Pattern.compile("^(?=.*[0-9])(?=.*[a-z])(?=.*[A-Z])(?=.*[@#*$%^&+=!_])(?=\\S+$).{8,}$");
 
@@ -66,16 +56,13 @@ public class Sign_Up extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
-        // 1. Enable edge-to-edge (Standard)
         EdgeToEdge.enable(this);
 
-        // 2. Set the layout to your new white form
         setContentView(R.layout.activity_sign_up);
 
 
         View ContentLayout = findViewById(R.id.scrollContent);
 
-        // 3. Fix the status bar padding (keeps your title visible)
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
             Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
@@ -100,11 +87,9 @@ public class Sign_Up extends AppCompatActivity {
         });
 
 
-        //Initialize Firebase Tools
         mAuth = FirebaseAuth.getInstance();
         db = FirebaseFirestore.getInstance();
 
-        //Connect XML and Java
 
         emailField = findViewById(R.id.emailField);
         passwordField = findViewById(R.id.passwordField);
@@ -128,12 +113,10 @@ public class Sign_Up extends AppCompatActivity {
         adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
         genderSpinner.setAdapter(adapter);
 
-        //Setup Eye Icon
 
         setUpPasswordToggle(findViewById(R.id.passwordToggle), passwordField);
         setUpPasswordToggle(findViewById(R.id.confirmpasswordToggle), confirmPasswordField);
 
-        //Set up clicks
         findViewById(R.id.signUpBtn).setOnClickListener(v -> attemptRegistration());
         findViewById(R.id.backBtn).setOnClickListener(new View.OnClickListener() {
             @Override
@@ -153,7 +136,6 @@ public class Sign_Up extends AppCompatActivity {
         });
         birthDateField.setOnClickListener(v -> showDatePicker());
 
-        //Coloring words
         SpannableString privacyAndPolicy = new SpannableString("I Agree with Privacy and Policy");
         SpannableString signInText = new SpannableString("Already Have an account? Sign In");
 
@@ -173,22 +155,29 @@ public class Sign_Up extends AppCompatActivity {
     }
 
     private void showDatePicker() {
-        final Calendar calendar = Calendar.getInstance();
-        int year = calendar.get(Calendar.YEAR);
-        int month = calendar.get(Calendar.MONTH);
-        int day = calendar.get(Calendar.DAY_OF_MONTH);
+        final Calendar eighteenYearsAgo = Calendar.getInstance();
+        eighteenYearsAgo.add(Calendar.YEAR, -18);
+
+        int year = eighteenYearsAgo.get(Calendar.YEAR);
+        int month = eighteenYearsAgo.get(Calendar.MONTH);
+        int day = eighteenYearsAgo.get(Calendar.DAY_OF_MONTH);
 
         DatePickerDialog datePickerDialog = new DatePickerDialog(
-                Sign_Up.this, (view, year1, month1, dayOfTheMonth) -> {
+                Sign_Up.this,
+                android.R.style.Theme_Holo_Light_Dialog_MinWidth,
+                (view, year1, month1, dayOfTheMonth) -> {
+                    selectedBirthDate = Calendar.getInstance();
+                    selectedBirthDate.set(year1, month1, dayOfTheMonth);
 
-            selectedBirthDate = Calendar.getInstance();
-            selectedBirthDate.set(year1, month1, dayOfTheMonth);
+                    String date = dayOfTheMonth + "/" + (month1 + 1) + "/" + year1;
+                    birthDateField.setText(date);
+                }, year, month, day);
 
-            String date = dayOfTheMonth + "/" + (month1 + 1) + "/" + year1;
-            birthDateField.setText(date);
-        }, year, month, day);
+        datePickerDialog.getDatePicker().setMaxDate(eighteenYearsAgo.getTimeInMillis());
 
-        datePickerDialog.getDatePicker().setMaxDate(System.currentTimeMillis());
+        if (datePickerDialog.getWindow() != null) {
+            datePickerDialog.getWindow().setBackgroundDrawableResource(android.R.color.transparent);
+        }
 
         datePickerDialog.show();
     }
@@ -196,7 +185,6 @@ public class Sign_Up extends AppCompatActivity {
 
     private void attemptRegistration() {
 
-        //Get fields values
 
         String name = nameField.getText().toString().trim();
         String email = emailField.getText().toString().trim();
@@ -207,10 +195,8 @@ public class Sign_Up extends AppCompatActivity {
         String number = phoneField.getText().toString().trim();
         String gender = genderSpinner.getSelectedItem().toString();
 
-        //Split name
         String[] nameParts = name.split("\\s+");
 
-        //Validation
         if(TextUtils.isEmpty(name))
         {
             nameField.setError("Name is required");
@@ -246,14 +232,12 @@ public class Sign_Up extends AppCompatActivity {
             return;
         }
 
-        // --- UPDATED COMPLEX PASSWORD CHECK ---
         if (!PASSWORD_PATTERN.matcher(password).matches())
         {
             passwordField.setError("Password too weak. Must be 8+ chars, include Upper, Lower, Number & Special Char.");
             return;
         }
 
-        // --- FIXED BUG: Changed .matches() (regex) to .equals() (string comparison) ---
         if (!password.equals(confirmPassword))
         {
             confirmPasswordField.setError("Passwords don't match");
@@ -279,7 +263,6 @@ public class Sign_Up extends AppCompatActivity {
         Calendar eighteenYearsAgo = Calendar.getInstance();
         eighteenYearsAgo.add(Calendar.YEAR, -18);
 
-        // Check if selectedBirthDate is null before using it
         if (selectedBirthDate == null) {
             birthDateField.setError("Please select a date");
             return;
@@ -297,7 +280,6 @@ public class Sign_Up extends AppCompatActivity {
         }
 
 
-        //If all are correct create account
         createFirebaseAccount (email, password, name, birthDate, address, number, gender);
 
     }
@@ -341,19 +323,15 @@ public class Sign_Up extends AppCompatActivity {
                 });
     }
 
-    //Hide Password Function
     private void setUpPasswordToggle(ImageButton toggleBtn, EditText field) {
         toggleBtn.setOnClickListener(v -> {
             if (field.getTransformationMethod().equals(PasswordTransformationMethod.getInstance())) {
-                // Reveal Password
                 field.setTransformationMethod(HideReturnsTransformationMethod.getInstance());
                 toggleBtn.setImageResource(R.drawable.baseline_visibility_24);
             } else {
-                // Hide Password
                 field.setTransformationMethod(PasswordTransformationMethod.getInstance());
                 toggleBtn.setImageResource(R.drawable.baseline_visibility_off_24);
             }
-            // Keep cursor at the end of the text
             field.setSelection(field.getText().length());
         });
     }

@@ -1,5 +1,6 @@
 package com.example.automate;
 
+import android.provider.Settings;
 import android.util.Base64;
 import android.graphics.BitmapFactory;
 import java.io.ByteArrayOutputStream;
@@ -198,6 +199,16 @@ public class Setting extends AppCompatActivity{
 
         logout.setOnClickListener(v -> performLogout());
         logoutBtn.setOnClickListener(v -> performLogout());
+
+        findViewById(R.id.changePassRow).setOnClickListener(view -> {
+            Intent goToChangePassword = new Intent(Setting.this, ChangePassword.class);
+            startActivity(goToChangePassword);
+        });
+
+        findViewById(R.id.changePassIcon).setOnClickListener(view -> {
+            Intent goToChangePassword = new Intent(Setting.this, ChangePassword.class);
+            startActivity(goToChangePassword);
+        });
     }
 
 

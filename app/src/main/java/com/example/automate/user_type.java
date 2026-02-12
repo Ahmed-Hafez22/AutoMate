@@ -39,11 +39,9 @@ public class user_type extends AppCompatActivity {
         engButton = findViewById(R.id.engBtn);
         userBtn = findViewById(R.id.userBtn);
 
-        //Initialize Firebase Tools
         mAuth = FirebaseAuth.getInstance();
         db = FirebaseFirestore.getInstance();
 
-        //setUpBtns
         backBtn.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -52,7 +50,9 @@ public class user_type extends AppCompatActivity {
                 finish();
             }
         });
-        engButton.setOnClickListener(v -> saveUserType("Automotive Engineer"));
+        
+
+        engButton.setOnClickListener(v -> Toast.makeText(this, "Coming Soon", Toast.LENGTH_SHORT).show());
         userBtn.setOnClickListener(v -> saveUserType("User"));
     }
 

@@ -14,6 +14,9 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.AutoMate">
         <activity
+            android:name=".ChangePassword"
+            android:exported="false" />
+        <activity
             android:name=".partDetails"
             android:exported="false" />
         <activity

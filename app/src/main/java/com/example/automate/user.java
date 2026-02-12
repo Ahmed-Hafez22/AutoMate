@@ -43,7 +43,6 @@ public class user extends AppCompatActivity {
             return insets;
         });
 
-        // Initialize UI Elements
         carNameText = findViewById(R.id.car_name);
         carImageDisplay = findViewById(R.id.car_image);
         homeBtn = findViewById(R.id.btn_Home);
@@ -54,11 +53,9 @@ public class user extends AppCompatActivity {
         chatBotBtn = findViewById(R.id.btn_ChatAi);
         moreBtn = findViewById(R.id.btn_More);
 
-        // Initialize Firebase
         mAuth = FirebaseAuth.getInstance();
         db = FirebaseFirestore.getInstance();
 
-        // 2. GET CURRENT USER ID AND FETCH CAR
         FirebaseUser currentUser = mAuth.getCurrentUser();
         if (currentUser != null) {
             loadUserCarFromDB(currentUser.getUid());
@@ -83,6 +80,9 @@ public class user extends AppCompatActivity {
         profileBtn.setOnClickListener(v -> {
             Intent goToProfile = new Intent(user.this, userProfile.class);
             startActivity(goToProfile);
+        });
+        chatBtn.setOnClickListener(view -> {
+            Toast.makeText(this, "Chat with engineers is coming soon", Toast.LENGTH_SHORT).show();
         });
 
         checkForMissingData();
@@ -136,7 +136,6 @@ public class user extends AppCompatActivity {
 
         ref.get().addOnCompleteListener(task -> {
             if (task.isSuccessful() && !task.getResult().exists()) {
-                // Only write if it DOES NOT exist
                 Map<String, Object> notifData = new HashMap<>();
                 notifData.put("id", notifId);
                 notifData.put("title", notifTitle);
@@ -172,23 +171,18 @@ public class user extends AppCompatActivity {
     }
 
     private void loadUserCarFromDB(String userId) {
-        // Query the "cars" collection where "userId" matches the logged-in user
         db.collection("cars")
                 .whereEqualTo("userId", userId)
                 .get()
                 .addOnSuccessListener(queryDocumentSnapshots -> {
                     if (!queryDocumentSnapshots.isEmpty()) {
-                        // We found a car! Get the first document found.
                         DocumentSnapshot document = queryDocumentSnapshots.getDocuments().get(0);
 
-                        // 3. RETRIEVE DATA FROM FIRESTORE
-                        // These keys ("brand", "model", "year") must match what you saved in user_car_reg
                         String brand = document.getString("brand");
                         String model = document.getString("model");
                         String year = document.getString("year");
                         String color = document.getString("color");
 
-                        // Update the UI
                         updateCarUI(brand, model, year, color);
                     } else {
                         carNameText.setText("No Car Registered");
@@ -202,33 +196,27 @@ public class user extends AppCompatActivity {
     private void updateCarUI(String brand, String model, String year, String color) {
         if (brand == null || model == null) return;
 
-        // A. Set the Text (e.g. "Toyota Corolla")
         String fullName = brand + " " + model;
         carNameText.setText(fullName);
 
-        // B. Smart Image Logic
         String cleanBrand = brand.toLowerCase().trim();
         String cleanModel = model.toLowerCase().trim();
 
         String cleanColor = (color != null) ? color.toLowerCase().trim() : "white";
 
-        // Try Specific Year: "car_toyota_corolla_2015"
         String specificYearKey = "car_" + cleanBrand + "_" + cleanModel + "_" + year;
         int imageResId = getResources().getIdentifier(specificYearKey, "drawable", getPackageName());
 
         if (imageResId != 0) {
-            // Found exact year match
             carImageDisplay.setImageResource(imageResId);
 
         } else {
-            // Fallback: Try generic "car_toyota_corolla"
             String genericKey = "car_" + cleanBrand + "_" + cleanModel + "_" + cleanColor;
             int genericResId = getResources().getIdentifier(genericKey, "drawable", getPackageName());
 
             if (genericResId != 0) {
                 carImageDisplay.setImageResource(genericResId);
             } else {
-                // If no image found at all, use default
                 carImageDisplay.setImageResource(R.drawable.ic_launcher_background);
             }
         }
